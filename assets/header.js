@@ -623,7 +623,7 @@
             cardHtml = `<div class="wm-unified-card wm-react-card group relative w-full flex flex-col select-none transition-all duration-300 cursor-pointer" data-product-card data-product-id="${esc(prodId)}" data-handle="${esc(handle)}" data-title="${esc(p.title)}" data-price="${esc(String(Math.round(parseFloat(p.price || 0))))}" data-image="${esc(imgSrc)}" data-url="${esc(cleanUrl)}" data-product-url="${esc(cleanUrl)}">
               <div class="wm-react-card__image-box relative w-full aspect-[4/5] rounded-[20px] overflow-hidden bg-[#FBFBF7] border-0">
                 <a href="${esc(p.url)}" class="wm-unified-card__media block w-full h-full relative">
-                  ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(p.title)}" class="wm-react-card__img-primary absolute inset-0 w-full h-full object-cover" loading="lazy">` : ''}
+                  ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(p.title)}" class="wm-react-card__img-primary absolute inset-0 w-full h-full object-contain" loading="lazy">` : ''}
                 </a>
                 <div class="wm-card__top-right-actions absolute top-3 right-3 z-20 flex flex-col items-center gap-2">
                   <button type="button" class="wm-card__wishlist-btn w-9 h-9 rounded-full bg-white text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,0.08)] flex items-center justify-center transition-all duration-300 ease-out hover:bg-neutral-900 hover:text-white active:scale-95 cursor-pointer" data-wishlist-toggle="${esc(prodId)}" aria-label="Add to wishlist" aria-pressed="false">

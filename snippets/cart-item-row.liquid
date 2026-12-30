@@ -11,14 +11,13 @@
 {%- liquid
   assign item_key = item.key | default: item.id
   assign item_title = item.product.title | default: item.product_title | default: item.title
-  assign item_url = item.url | default: '/products/pet-grooming-glove'
+  assign item_url = item.url | default: routes.all_products_collection_url
   assign unit_price_inr = item.final_price | divided_by: 100.0 | round
+  assign unit_comp_inr = 0
   if item.variant.compare_at_price > item.final_price
     assign unit_comp_inr = item.variant.compare_at_price | divided_by: 100.0 | round
   elsif item.original_price > item.final_price
     assign unit_comp_inr = item.original_price | divided_by: 100.0 | round
-  else
-    assign unit_comp_inr = unit_price_inr | times: 125 | divided_by: 100.0 | round
   endif
   assign line_price_inr = unit_price_inr | times: item.quantity
   assign line_comp_inr = unit_comp_inr | times: item.quantity
@@ -77,14 +76,14 @@
       {%- endunless -%}
 
       <div class="wm-cart-item__mobile-price">
-        &#8377;{{ unit_price_inr }} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ unit_comp_inr }}</s>
+        &#8377;{{ unit_price_inr }}{%- if unit_comp_inr > unit_price_inr %} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ unit_comp_inr }}</s>{%- endif -%}
       </div>
     </div>
   </div>
 
   {%- comment -%} 2. Price Column {%- endcomment -%}
   <div class="wm-cart-item__unit-col">
-    <span class="wm-cart-item__unit-price">&#8377;{{ unit_price_inr }} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ unit_comp_inr }}</s></span>
+    <span class="wm-cart-item__unit-price">&#8377;{{ unit_price_inr }}{%- if unit_comp_inr > unit_price_inr %} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ unit_comp_inr }}</s>{%- endif -%}</span>
   </div>
 
   {%- comment -%} 3. Quantity Column {%- endcomment -%}
@@ -99,7 +98,7 @@
 
   {%- comment -%} 4. Total Column {%- endcomment -%}
   <div class="wm-cart-item__total-col">
-    <span class="wm-cart-item__line-total" data-line-total>&#8377;{{ line_price_inr }} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ line_comp_inr }}</s></span>
+    <span class="wm-cart-item__line-total" data-line-total>&#8377;{{ line_price_inr }}{%- if line_comp_inr > line_price_inr %} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">&#8377;{{ line_comp_inr }}</s>{%- endif -%}</span>
   </div>
 
   {%- comment -%} 5. Trash Remove Button Column {%- endcomment -%}

@@ -78,7 +78,7 @@
       </div>
 
       <div class="wm-mega-split__grid">
-        {%- for product in collections.all.products limit: 4 -%}
+        {%- for product in collections.all.products limit: 2 -%}
           <div class="wm-mega-split__card-wrap">
             {% render 'product-card', product: product %}
           </div>
@@ -104,7 +104,7 @@
 
           {%- if col.products.size > 0 -%}
             <div class="wm-mega-split__grid">
-              {%- for product in col.products limit: 4 -%}
+              {%- for product in col.products limit: 2 -%}
                 <div class="wm-mega-split__card-wrap">
                   {% render 'product-card', product: product %}
                 </div>

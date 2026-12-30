@@ -35,7 +35,7 @@
   {%- if template.name == 'product' and product.featured_image -%}
     <meta property="og:image" content="https:{{ product.featured_image | image_url: width: 1200 }}">
     <meta property="product:price:amount" content="{{ product.price | divided_by: 100 }}">
-    <meta property="product:price:currency" content="INR">
+    <meta property="product:price:currency" content="{{ cart.currency.iso_code | default: shop.currency }}">
   {%- endif -%}
 
   {% comment %} Google Fonts (with font-display: swap) {% endcomment %}
@@ -58,6 +58,36 @@
       --wm-font-body: {{ settings.font_body_family | default: 'Nunito' | json }}, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --wm-radius: {{ settings.corner_radius | default: 12 }}px;
     }
+    .wm-skip-link {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .wm-skip-link:focus {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 8px 16px;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+      z-index: 99999;
+      border-radius: 9999px;
+      background: #000000;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
   </style>
 
   {% comment %} Compiled Theme CSS with Tailwind utilities {% endcomment %}
@@ -73,19 +103,24 @@
 </head>
 
 <body class="bg-white text-[#1F2937] antialiased selection:bg-[#7a46e5]/20 selection:text-[#7a46e5] overflow-x-clip min-h-screen flex flex-col font-sans" style="background-color: #ffffff !important;">
+  <a href="#MainContent" class="wm-skip-link">
+    Skip to content
+  </a>
   {% section 'header' %}
 
   <main id="MainContent" role="main" class="flex-1">
-    {%- if request.path contains 'privacy-policy' or page_title contains 'Privacy' -%}
-      {% section 'main-privacy-policy' %}
-    {%- elsif request.path contains 'refund' or request.path contains 'return' or page_title contains 'Refund' or page_title contains 'Return' -%}
-      {% section 'main-refund-policy' %}
-    {%- elsif request.path contains 'shipping' or page_title contains 'Shipping' -%}
-      {% section 'main-shipping-policy' %}
-    {%- elsif request.path contains 'faq' or page.handle == 'faq' -%}
+    {%- if template.name == 'policy' or request.path contains '/policies/' -%}
+      {%- if request.path contains 'privacy-policy' -%}
+        {% section 'main-privacy-policy' %}
+      {%- elsif request.path contains 'refund' or request.path contains 'return' -%}
+        {% section 'main-refund-policy' %}
+      {%- elsif request.path contains 'shipping' -%}
+        {% section 'main-shipping-policy' %}
+      {%- else -%}
+        {{ content_for_layout }}
+      {%- endif -%}
+    {%- elsif template.name == 'page' and template.suffix == blank and page.handle == 'faq' -%}
       {% section 'main-faq' %}
-    {%- elsif request.path contains '/blogs/' and request.path != '/blogs/news' and request.path != '/blogs/news/' and request.path != '/blogs' and request.path != '/blogs/' -%}
-      {% section 'main-article' %}
     {%- else -%}
       {{ content_for_layout }}
     {%- endif -%}

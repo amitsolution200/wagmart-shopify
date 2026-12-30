@@ -312,10 +312,9 @@
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
   display: block;
-  transition: transform 280ms var(--wm-ease);
 }
 
 .wm-gallery__video,
@@ -327,52 +326,60 @@
   display: block;
 }
 
-@media (hover: hover) {
-  .wm-gallery__zoom-wrap:hover .wm-gallery__img {
-    transform: scale(1.03);
-  }
-}
-
-.wm-gallery__wishlist-btn,
-.wm-gallery__wishlist-btn:hover,
-.wm-gallery__wishlist-btn:focus,
-.wm-gallery__wishlist-btn:focus-visible,
-.wm-gallery__wishlist-btn.is-active,
-.wm-gallery__wishlist-btn.is-wishlisted {
+.wm-gallery__wishlist-btn {
   position: absolute;
   top: 14px;
   right: 14px;
   left: auto;
   z-index: 6;
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   border-radius: 50% !important;
   background-color: #FFFFFF !important;
   border: none !important;
   outline: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-  color: #EF4444 !important;
+  color: #374151;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms ease, box-shadow 150ms ease, color 150ms ease;
 }
 
 .wm-gallery__wishlist-btn:hover {
   transform: scale(1.06);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14) !important;
+  color: #EF4444;
+}
+
+.wm-gallery__wishlist-btn:active {
+  transform: scale(0.95);
 }
 
 .wm-gallery__wishlist-btn svg {
   width: 17px !important;
   height: 17px !important;
-  fill: #EF4444 !important;
-  stroke: #EF4444 !important;
-  color: #EF4444 !important;
+  fill: none;
+  stroke: currentColor;
+  transition: fill 150ms ease, stroke 150ms ease, transform 150ms ease;
+}
+
+.wm-gallery__wishlist-btn.is-active,
+.wm-gallery__wishlist-btn.is-wishlisted {
+  color: #EF4444;
+}
+
+.wm-gallery__wishlist-btn.is-active svg,
+.wm-gallery__wishlist-btn.is-wishlisted svg {
+  fill: #EF4444;
+  stroke: #EF4444;
+  transform: scale(1.05);
 }
 
 .wm-gallery__lightbox-btn {
@@ -503,7 +510,7 @@
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
   display: block;
 }
@@ -568,10 +575,10 @@
 
 .wm-buy-box__title {
   font-family: var(--wm-font-heading);
-  font-size: var(--wm-text-3xl);
+  font-size: clamp(1.125rem, 1rem + 0.55vw, 1.3125rem);
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   color: #000000;
   margin: 0;
 }
@@ -1225,7 +1232,8 @@
 .wm-cross-sell__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background-color: #FFFFFF;
   display: block;
 }
 
@@ -3758,6 +3766,11 @@ body.is-reviews-popover-open .wm-sticky-bar {
     aspect-ratio: 1 / 1;
   }
 
+  .wm-buy-box__title {
+    font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.4375rem);
+    line-height: 1.28;
+  }
+
   .wm-gallery__dots {
     display: none;
   }
@@ -3926,8 +3939,8 @@ body.is-reviews-popover-open .wm-sticky-bar {
   }
 
   .wm-buy-box__title {
-    font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2.05rem);
-    line-height: 1.15;
+    font-size: clamp(1.375rem, 1.2rem + 0.4vw, 1.625rem);
+    line-height: 1.25;
   }
 
   .wm-rating-link {

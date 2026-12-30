@@ -48,7 +48,7 @@
       "unavailable": "Unavailable",
       "in_stock": "In Stock",
       "description": "No description available for this product.",
-      "include_taxes": "MRP inclusive of all taxes. Free shipping across India.",
+      "include_taxes": "MRP inclusive of all taxes. Free shipping above ₹1,000.",
       "price": {
         "regular_price": "Regular price",
         "sale_price": "Sale price",
@@ -88,8 +88,8 @@
       "invalid": "Please enter a valid 6-digit Indian pincode (for example, 400001 or 560001).",
       "unserviceable": "Express delivery is currently unavailable for this pincode.",
       "delivery_by": "Estimated delivery by",
-      "cod_available": "Free shipping · Cash on Delivery (COD) & UPI available",
-      "prepaid_only": "Free shipping · UPI, Cards & NetBanking available"
+      "cod_available": "Free shipping above ₹1,000 · Cash on Delivery (COD) & UPI available",
+      "prepaid_only": "Free shipping above ₹1,000 · UPI, Cards & NetBanking available"
     },
     "wishlist": {
       "add": "Save to wishlist"

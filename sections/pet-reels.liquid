@@ -62,55 +62,55 @@
             {%- liquid
               case forloop.index
                 when 1
-                  assign slot_handle = 'wagmart-teal-dog-collar-demo'
-                  assign fallback_title = 'Wagmart Teal Dog Collar'
-                  assign fallback_price = '₹499'
-                  assign fallback_compare = '₹699'
+                  assign slot_handle = 'wagmart-padded-reflective-dog-collar-adjustable-soft-cushioned-quick-release-xs-to-xl'
+                  assign fallback_title = 'Padded Reflective Dog Collar'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-rope-leash.webp' | asset_url
                   assign fallback_bg = 'reel-pawcleaner.webp' | asset_url
                   assign fallback_yt = 'AOr9WB0XIUY'
-                  assign fallback_story = 'Everyday comfort collar crafted for city walks and outdoor adventures.'
+                  assign fallback_story = 'Soft-cushioned reflective collar crafted for safe daily walks.'
                 when 2
-                  assign slot_handle = 'wagmart-pet-feeding-bowl'
-                  assign fallback_title = 'Wagmart Pet Feeding Bowl'
-                  assign fallback_price = '₹449'
-                  assign fallback_compare = '₹599'
+                  assign slot_handle = 'wagmart-wet-dry-food-pet-utensils-bowl'
+                  assign fallback_title = '3-in-1 Cat & Dog Bowl Set'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-slow-feeder-bowl.webp' | asset_url
                   assign fallback_bg = 'reel-food.webp' | asset_url
                   assign fallback_yt = '5H4sZNYtBFc'
-                  assign fallback_story = 'Promotes healthy digestion and turns mealtime into a calm daily ritual.'
+                  assign fallback_story = '3-in-1 raised food bowls with automatic water dispenser.'
                 when 3
-                  assign slot_handle = 'wagmart-pet-grooming-brush'
-                  assign fallback_title = 'Wagmart Pet Grooming Brush'
-                  assign fallback_price = '₹399'
-                  assign fallback_compare = '₹549'
+                  assign slot_handle = 'wagmart-hedgehog-cat-self-groomer-wall-mounted-cat-brush-massager-scratcher-with-herbal-sachet'
+                  assign fallback_title = 'Hedgehog Cat Self Groomer'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-slicker-brush.webp' | asset_url
                   assign fallback_bg = 'reel-grooming.webp' | asset_url
                   assign fallback_yt = 'LB8Qfa9tTsU'
-                  assign fallback_story = 'One-click hair release effortlessly detangles coats without scratching sensitive skin.'
+                  assign fallback_story = 'Gentle wall-mounted cat brush and massager for daily grooming.'
                 when 4
-                  assign slot_handle = 'wagmart-dog-play-ball'
-                  assign fallback_title = 'Wagmart Dog Play Ball'
-                  assign fallback_price = '₹299'
-                  assign fallback_compare = '₹399'
+                  assign slot_handle = 'wagmart-dog-frisbee-ring-durable-rubber-flying-disc-for-fetch-tug-chew-floating-water-toy-for-pool-beach-textured-interactive-dog-toy-for-small-medium-large-dogs'
+                  assign fallback_title = 'Dog Frisbee Ring'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-rolling-cat-ball.webp' | asset_url
                   assign fallback_bg = 'reel-toys.webp' | asset_url
                   assign fallback_yt = 'vwz9XsIcRik'
-                  assign fallback_story = 'Durable interactive bounce ball that keeps energetic pups happily engaged.'
+                  assign fallback_story = 'Durable rubber flying disc for fetch, tug and outdoor play.'
                 when 5
-                  assign slot_handle = 'wagmart-pet-travel-carrier'
-                  assign fallback_title = 'Wagmart Pet Travel Carrier'
-                  assign fallback_price = '₹1,499'
-                  assign fallback_compare = '₹1,899'
+                  assign slot_handle = 'wagmart-portable-dog-water-bottle-2-in-1-flip-open-ball-travel-water-bottle-with-built-in-drinking-bowl-leakproof-bpa-free-clip-on-carabiner-wrist-loop-for-walks-hiking-travel'
+                  assign fallback_title = 'Portable Dog Water Bottle'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-car-seat-hammock.webp' | asset_url
                   assign fallback_bg = 'reel-travel.webp' | asset_url
                   assign fallback_yt = 'GalPqZH1glY'
-                  assign fallback_story = 'Heavy-duty waterproof travel protection shielding seats from mud and fur.'
+                  assign fallback_story = 'Leakproof 2-in-1 portable water bottle with built-in drinking bowl.'
                 else
-                  assign slot_handle = 'pet-grooming-glove'
-                  assign fallback_title = 'Pet Grooming Glove'
-                  assign fallback_price = '₹330'
-                  assign fallback_compare = '₹450'
+                  assign slot_handle = ''
+                  assign fallback_title = 'Wagmart Pet Essential'
+                  assign fallback_price = ''
+                  assign fallback_compare = ''
                   assign fallback_thumb = 'catalog-bath-massage-brush.webp' | asset_url
                   assign fallback_bg = 'reel-pawcleaner.webp' | asset_url
                   assign fallback_yt = 'AOr9WB0XIUY'
@@ -118,7 +118,7 @@
               endcase
 
               assign prod = block.settings.product
-              if prod == blank or prod.handle == 'pet-grooming-glove'
+              if prod == blank and slot_handle != blank
                 if all_products[slot_handle] != blank
                   assign prod = all_products[slot_handle]
                 endif
@@ -130,14 +130,13 @@
 
               if prod != blank
                 assign prod_id = prod.selected_or_first_available_variant.id | default: prod.id
-                assign prod_title = prod.title | replace: ' (Demo)', '' | remove_first: 'Wagmart '
-                assign prod_price_num = prod.price | divided_by: 100
+                assign prod_title = prod.title | replace: 'WagMart WagMart ', 'WagMart ' | replace: ' (Demo)', '' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | remove_first: 'Wagmart ' | remove_first: 'WagMart ' | strip
+                assign prod_price_num = prod.price | divided_by: 100.0 | round
                 assign prod_price = '₹' | append: prod_price_num
+                assign prod_compare = ''
                 if prod.compare_at_price > prod.price
-                  assign prod_comp_num = prod.compare_at_price | divided_by: 100
+                  assign prod_comp_num = prod.compare_at_price | divided_by: 100.0 | round
                   assign prod_compare = '₹' | append: prod_comp_num
-                else
-                  assign prod_compare = block.settings.product_compare_price | default: fallback_compare
                 endif
                 assign prod_url = prod.url
                 if block.settings.product_thumbnail != blank
@@ -175,8 +174,6 @@
               data-reel-card
               data-reel-id="{{ block.id }}"
               data-youtube-id="{{ yt_id }}"
-              data-reel-title="{{ prod_title | escape }}"
-              data-reel-story="{{ reel_caption | escape }}"
               data-product-id="{{ prod_id }}"
               data-product-name="{{ prod_title | escape }}"
               data-product-price="{{ prod_price }}"
@@ -189,48 +186,32 @@
               <img
                 data-reel-thumb
                 src="{{ reel_img_src }}"
-                alt="{{ prod_title | escape }} video reel"
+                alt="{{ prod_title | escape }} video"
                 class="card-bg-img"
                 loading="lazy"
                 width="450"
                 height="800"
               >
 
-              {% comment %} Subtle Top & Bottom Photographic Scrim {% endcomment %}
-              <div class="reel-card-scrim" aria-hidden="true"></div>
-
-              {% comment %} Video Preview Container {% endcomment %}
+              {% comment %} Video Layer (Supports Shopify MP4 OR YouTube with top/center UI cleanly hidden) {% endcomment %}
               <div
                 class="reel-video-layer opacity-0 pointer-events-none"
                 data-reel-video
-              ></div>
-
-              {% comment %} Top-Right Interactive Play / Sound Control {% endcomment %}
-              <button
-                type="button"
-                class="reel-media-badge"
-                data-reel-audio-btn
-                aria-label="Play {{ prod_title | escape }} reel video"
               >
-                {% comment %} Play Icon (Shown when idle) {% endcomment %}
-                <svg class="reel-icon-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M6 4.75L19.25 12 6 19.25V4.75z"></path>
-                </svg>
-                {% comment %} Sound On Icon (Shown when playing with audio) {% endcomment %}
-                <svg class="reel-icon-sound" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                </svg>
-                {% comment %} Muted Icon (Shown when muted) {% endcomment %}
-                <svg class="reel-icon-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <line x1="23" y1="9" x2="17" y2="15"></line>
-                  <line x1="17" y1="9" x2="23" y2="15"></line>
-                </svg>
-              </button>
+                {%- if block.settings.video != blank -%}
+                  {{ block.settings.video | video_tag:
+                    autoplay: false,
+                    loop: true,
+                    muted: false,
+                    playsinline: true,
+                    controls: false,
+                    preload: 'metadata',
+                    class: 'reel-native-video'
+                  }}
+                {%- endif -%}
+              </div>
 
-              {% comment %} Clean Shoppable Product Bar at Bottom {% endcomment %}
+              {% comment %} Hover Product Drawer Pill at Bottom {% endcomment %}
               <div class="reel-product-pill" data-product-pill>
                 <a
                   href="{{ prod_url }}"
@@ -272,9 +253,9 @@
                   data-reel-quick-add
                   data-product-id="{{ prod_id }}"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                    <path d="M3 6h18"></path>
                     <path d="M16 10a4 4 0 0 1-8 0"></path>
                   </svg>
                 </button>
@@ -402,7 +383,7 @@
     border-radius: 22px;
   }
 
-  /* Reel Card */
+  /* Reel Card (Borderless) */
   #stories [data-reel-card] {
     position: relative;
     overflow: hidden;
@@ -411,7 +392,7 @@
     aspect-ratio: 9 / 15.5;
     height: auto;
     min-height: 0;
-    border: 1px solid rgba(20, 34, 23, 0.08);
+    border: none;
     box-shadow: 0 6px 20px -4px rgba(20, 34, 23, 0.08);
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     scroll-snap-align: start;
@@ -449,26 +430,7 @@
     }
   }
 
-  #stories [data-reel-card][data-playing="true"] .card-bg-img {
-    opacity: 0;
-  }
-
-  /* Subtle Scrim for Depth & Legibility */
-  #stories .reel-card-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(12, 16, 13, 0.22) 0%,
-      rgba(12, 16, 13, 0) 24%,
-      rgba(12, 16, 13, 0.08) 64%,
-      rgba(12, 16, 13, 0.58) 100%
-    );
-    z-index: 5;
-    pointer-events: none;
-  }
-
-  /* Video Layer & YouTube Iframe */
+  /* Video Layer & Native/YouTube Player (Fades smoothly over cover image with zero black flash) */
   #stories .reel-video-layer {
     position: absolute;
     inset: 0;
@@ -478,14 +440,15 @@
     border-radius: 20px;
     z-index: 10;
     background-color: #0f1310;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.28s ease;
   }
 
   #stories .reel-video-layer iframe {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: -18%;
     width: 100%;
-    height: 100%;
+    height: 136%;
     border: 0;
     pointer-events: none;
     object-fit: cover;
@@ -493,29 +456,41 @@
     transform-origin: center center;
   }
 
-  /* Top-Right Play / Audio Control Badge */
+  #stories .reel-video-layer video.reel-native-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+    object-fit: cover;
+  }
+
+  /* Top-Right Play / Pause Control Button (Visible on ALL devices) */
   #stories .reel-media-badge {
     position: absolute;
     top: 12px;
     right: 12px;
     z-index: 25;
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background-color: rgba(20, 26, 22, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(20, 26, 22, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   }
 
   #stories .reel-media-badge:hover {
-    background-color: rgba(20, 26, 22, 0.85);
+    background-color: rgba(20, 26, 22, 0.9);
     transform: scale(1.08);
   }
 
@@ -528,22 +503,18 @@
     display: block;
     margin-left: 1.5px;
   }
-  #stories .reel-icon-sound,
-  #stories .reel-icon-muted {
+  #stories .reel-icon-pause {
     display: none;
   }
 
   #stories [data-reel-card][data-playing="true"] .reel-icon-play {
     display: none;
   }
-  #stories [data-reel-card][data-playing="true"]:not([data-muted="true"]) .reel-icon-sound {
-    display: block;
-  }
-  #stories [data-reel-card][data-playing="true"][data-muted="true"] .reel-icon-muted {
+  #stories [data-reel-card][data-playing="true"] .reel-icon-pause {
     display: block;
   }
 
-  /* Bottom Shoppable Product Card (Clean Warm-White Surface) */
+  /* Bottom Shoppable Product Drawer Pill (Slides up smoothly on hover on desktop, visible on mobile) */
   #stories .reel-product-pill {
     position: absolute;
     bottom: 10px;
@@ -551,7 +522,7 @@
     right: 10px;
     z-index: 25;
     background-color: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(234, 229, 220, 0.95);
+    border: none;
     border-radius: 14px;
     padding: 6px 7px 6px 6px;
     display: flex;
@@ -559,13 +530,21 @@
     justify-content: space-between;
     gap: 8px;
     box-shadow: 0 8px 22px -4px rgba(15, 23, 42, 0.22);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.25s ease;
+    transition: opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1), transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   }
 
-  @media (hover: hover) {
-    #stories [data-reel-card]:hover .reel-product-pill {
+  @media (hover: hover) and (min-width: 1024px) {
+    #stories .reel-product-pill {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+    #stories [data-reel-card]:hover .reel-product-pill,
+    #stories [data-reel-card][data-playing="true"] .reel-product-pill {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
       background-color: #ffffff;
-      box-shadow: 0 10px 26px -4px rgba(15, 23, 42, 0.28);
     }
   }
 
@@ -931,6 +910,11 @@
           "type": "url",
           "id": "product_url",
           "label": "Product URL (optional)"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Shopify-hosted Video (MP4/WebM, optional)"
         },
         {
           "type": "text",

@@ -23,6 +23,42 @@
     top: calc(50% + (var(--hero-offset) / 2));
   }
 
+  /* Smooth cross-fade & subtle motion for auto (3s) and manual transitions on all devices */
+  .wm-hero-full [data-hero-slide] {
+    transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), visibility 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+  }
+  .wm-hero-full [data-hero-slide].is-active {
+    opacity: 1 !important;
+    z-index: 10 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+  }
+  .wm-hero-full [data-hero-slide]:not(.is-active) {
+    opacity: 0 !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+  .wm-hero-full [data-hero-slide] .wm-hero-content-box {
+    transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .wm-hero-full [data-hero-slide].is-active .wm-hero-content-box {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .wm-hero-full [data-hero-slide]:not(.is-active) .wm-hero-content-box {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wm-hero-full [data-hero-slide],
+    .wm-hero-full [data-hero-slide] .wm-hero-content-box {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+
   /* Overlay: Mobile (<768px) subtle top-only readability gradient in the top 45% negative space */
   .wm-hero-overlay-mobile {
     display: block;
@@ -58,44 +94,95 @@
     height: 100%;
   }
 
-  /* Mobile rules (< 768px): Dedicated 9:16 portrait banners with top 45% negative space for text */
+  /* Mobile rules (< 768px): 80svh fit — pure white 2-line text block on top, image cropped from top (anchored bottom) so dog/cat fills cleanly */
   @media (max-width: 767px) {
-    .wm-hero-overlay-mobile {
-      display: block !important;
+    .wm-hero-full {
+      height: 70vh !important;
+      height: 80svh !important;
+      min-height: 400px !important;
+      max-height: 75svh !important;
+      margin-top: 0 !important;
+      padding-bottom: 0 !important;
+      background-color: #ffffff !important;
     }
+    .wm-hero-full [data-hero-slide] {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background-color: #ffffff !important;
+    }
+    .wm-hero-full [data-hero-slide] picture {
+      position: relative !important;
+      inset: auto !important;
+      order: 2 !important;
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+      overflow: hidden !important;
+      background-color: #ffffff !important;
+    }
+    .wm-hero-overlay-mobile,
     .wm-hero-overlay-laptop-left {
       display: none !important;
     }
     .wm-hero-slide-flex {
+      order: 1 !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
       align-items: flex-start !important;
       justify-content: center !important;
-      padding-top: calc(var(--hero-offset) + 1.35rem) !important;
-      padding-left: 1.5rem !important;
-      padding-right: 1.5rem !important;
-      padding-bottom: 1.5rem !important;
+      padding-top: 1rem !important;
+      padding-left: 1.25rem !important;
+      padding-right: 1.25rem !important;
+      padding-bottom: 1rem !important;
+      background-color: #ffffff !important;
     }
     .wm-hero-content-box {
       text-align: center !important;
       margin-left: auto !important;
       margin-right: auto !important;
       width: 100% !important;
-      max-width: 400px !important;
-      padding-top: 0.25rem !important;
-      padding-bottom: 0.25rem !important;
+      max-width: 340px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    .wm-hero-content-box h1 {
+      font-size: clamp(1.5rem, 6.4vw, 1.85rem) !important;
+      line-height: 1.16 !important;
+    }
+    .wm-hero-content-box h1 > span {
+      display: inline-block;
+      white-space: nowrap;
     }
     .wm-hero-content-box .wm-hero-desc {
+      margin-top: 0.55rem !important;
       margin-left: auto !important;
       margin-right: auto !important;
       text-align: center !important;
+      font-size: 0.84rem !important;
+      line-height: 1.42 !important;
+      max-width: 300px !important;
+      text-wrap: balance;
     }
     .wm-hero-content-box .wm-hero-btn-wrap {
       display: flex !important;
       justify-content: center !important;
       width: 100% !important;
-      margin-top: 1rem !important;
+      margin-top: 0.8rem !important;
     }
     .wm-hero-slide-img {
+      position: relative !important;
+      inset: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
       object-position: center bottom !important;
+      display: block !important;
     }
   }
 
@@ -230,7 +317,14 @@
     {%- for block in section.blocks -%}
       {%- liquid
         assign slide_num = forloop.index
-        if slide_num > 4
+        assign btn_link_down = block.settings.button_link | downcase
+        if btn_link_down contains 'feeding'
+          assign slide_num = 4
+        elsif btn_link_down contains 'hygiene'
+          assign slide_num = 2
+        elsif btn_link_down contains 'grooming' and forloop.index == 1
+          assign slide_num = 1
+        elsif slide_num > 4
           assign slide_num = 4
         endif
         assign fallback_desktop = 'hero-slide-' | append: slide_num | append: '-desktop.jpg' | asset_url
@@ -249,7 +343,7 @@
         endif
       -%}
       <div
-        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out select-none {% if forloop.first %}opacity-100 z-10{% else %}opacity-0 pointer-events-none -z-10{% endif %}"
+        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out select-none {% if forloop.first %}is-active opacity-100 z-10{% else %}opacity-0 pointer-events-none{% endif %}"
         data-hero-slide
         {{ block.shopify_attributes }}
       >
@@ -397,22 +491,22 @@
     </div>
   {%- endif -%}
 
-  {% comment %} Left Navigation Arrow Button {% endcomment %}
+  {% comment %} Left Navigation Arrow Button (Hidden on phones so arrows never cover text) {% endcomment %}
   <button
     type="button"
     data-hero-prev
     aria-label="Previous banner"
-    class="absolute left-2 sm:left-4 md:left-6 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-black shadow-md hover:shadow-lg backdrop-blur-sm border border-white/60 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+    class="hidden md:flex absolute left-2 sm:left-4 md:left-6 lg:left-8 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-black shadow-md hover:shadow-lg backdrop-blur-sm border border-white/60 items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
   >
     {% render 'icon-chevron-left', class: 'w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]' %}
   </button>
 
-  {% comment %} Right Navigation Arrow Button {% endcomment %}
+  {% comment %} Right Navigation Arrow Button (Hidden on phones so arrows never cover text) {% endcomment %}
   <button
     type="button"
     data-hero-next
     aria-label="Next banner"
-    class="absolute right-2 sm:right-4 md:right-6 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-black shadow-md hover:shadow-lg backdrop-blur-sm border border-white/60 flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+    class="hidden md:flex absolute right-2 sm:right-4 md:right-6 lg:right-8 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-gray-700 hover:text-black shadow-md hover:shadow-lg backdrop-blur-sm border border-white/60 items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
   >
     {% render 'icon-chevron-right', class: 'w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]' %}
   </button>

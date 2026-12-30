@@ -142,8 +142,6 @@
               assign real_compare_inr = 0
               if product.compare_at_price > product.price
                 assign real_compare_inr = product.compare_at_price | divided_by: 100.0 | round
-              else
-                assign real_compare_inr = real_price_inr | times: 125 | divided_by: 100.0 | round
               endif
 
               if product.featured_image != blank
@@ -172,80 +170,45 @@
               endif
 
               assign p_cols = ''
+              assign first_real_col_title = ''
               for col in product.collections
-                assign p_cols = p_cols | append: ',' | append: col.title | append: ',' | append: col.handle
+                unless col.handle == 'all' or col.handle == 'frontpage'
+                  if first_real_col_title == blank
+                    assign first_real_col_title = col.title
+                  endif
+                  assign p_cols = p_cols | append: ',' | append: col.handle
+                endunless
               endfor
               assign p_tags = product.tags | join: ','
-              assign raw_meta = product.title | append: ' ' | append: product.type | append: ' ' | append: p_tags | append: ' ' | append: p_cols | downcase
+              assign type_clean = product.type | strip
+              if type_clean == 'My Store 2' or type_clean == 'My Store'
+                assign type_clean = ''
+              endif
+              assign filter_meta = type_clean | append: ' ' | append: p_cols | downcase
 
               assign matched_cats = ''
-              assign primary_cat = ''
-
-              if raw_meta contains 'toy' or raw_meta contains 'ball' or raw_meta contains 'rope' or raw_meta contains 'chew' or raw_meta contains 'plush' or raw_meta contains 'squeak' or raw_meta contains 'play' or raw_meta contains 'teaser'
-                assign matched_cats = matched_cats | append: 'toys,'
-                if primary_cat == blank
-                  assign primary_cat = 'Toys'
-                endif
-              endif
-
-              if raw_meta contains 'bed' or raw_meta contains 'mattress' or raw_meta contains 'cushion' or raw_meta contains 'blanket' or raw_meta contains 'orthopedic' or raw_meta contains 'lounger' or raw_meta contains 'crate' or raw_meta contains 'sleep'
-                assign matched_cats = matched_cats | append: 'beds,'
-                if primary_cat == blank
-                  assign primary_cat = 'Beds'
-                endif
-              endif
-
-              if raw_meta contains 'treat' or raw_meta contains 'biscuit' or raw_meta contains 'snack' or raw_meta contains 'jerky' or raw_meta contains 'bone'
-                assign matched_cats = matched_cats | append: 'treats,'
-                if primary_cat == blank
-                  assign primary_cat = 'Treats'
-                endif
-              endif
-
-              if raw_meta contains 'cat food' or raw_meta contains 'kitten food' or raw_meta contains 'feline food' or raw_meta contains 'wet cat'
-                assign matched_cats = matched_cats | append: 'cat food,'
-                if primary_cat == blank
-                  assign primary_cat = 'Cat Food'
-                endif
-              endif
-
-              if raw_meta contains 'dog food' or raw_meta contains 'puppy food' or raw_meta contains 'kibble' or raw_meta contains 'dry food' or raw_meta contains 'bowl' or raw_meta contains 'feeder' or raw_meta contains 'water' or raw_meta contains 'dispenser' or raw_meta contains 'feeding' or raw_meta contains 'food'
-                assign matched_cats = matched_cats | append: 'dog food,feeding,'
-                if primary_cat == blank
-                  assign primary_cat = 'Dog Food'
-                endif
-              endif
-
-              if raw_meta contains 'health' or raw_meta contains 'supplement' or raw_meta contains 'vitamin' or raw_meta contains 'dental' or raw_meta contains 'tooth' or raw_meta contains 'oral' or raw_meta contains 'paw' or raw_meta contains 'balm' or raw_meta contains 'cleaner' or raw_meta contains 'flea' or raw_meta contains 'tick' or raw_meta contains 'hygiene' or raw_meta contains 'care'
-                assign matched_cats = matched_cats | append: 'health care,supplements,hygiene,'
-                if primary_cat == blank
-                  assign primary_cat = 'Health Care'
-                endif
-              endif
-
-              if raw_meta contains 'collar' or raw_meta contains 'leash' or raw_meta contains 'harness' or raw_meta contains 'fashion' or raw_meta contains 'apparel' or raw_meta contains 'shirt' or raw_meta contains 'coat' or raw_meta contains 'hoodie' or raw_meta contains 'bandana' or raw_meta contains 'walk' or raw_meta contains 'carrier' or raw_meta contains 'travel' or raw_meta contains 'seat' or raw_meta contains 'hammock' or raw_meta contains 'bag' or raw_meta contains 'accessor' or raw_meta contains 'gear' or raw_meta contains 'bowl' or raw_meta contains 'feeder'
-                assign matched_cats = matched_cats | append: 'accessories,fashion,travel,collars,'
-                if primary_cat == blank
-                  assign primary_cat = 'Accessories'
-                endif
-              endif
-
-              if raw_meta contains 'groom' or raw_meta contains 'brush' or raw_meta contains 'glove' or raw_meta contains 'shampoo' or raw_meta contains 'bath' or raw_meta contains 'massage' or raw_meta contains 'slicker' or raw_meta contains 'comb' or raw_meta contains 'rake' or raw_meta contains 'deshed' or raw_meta contains 'trimmer' or raw_meta contains 'clipper' or raw_meta contains 'nail' or raw_meta contains 'grinder' or raw_meta contains 'roller' or raw_meta contains 'hair' or raw_meta contains 'fur' or raw_meta contains 'wipe'
+              if filter_meta contains 'groom'
                 assign matched_cats = matched_cats | append: 'grooming,'
-                if primary_cat == blank
-                  assign primary_cat = 'Grooming'
-                endif
+              endif
+              if filter_meta contains 'feed'
+                assign matched_cats = matched_cats | append: 'feeding,'
+              endif
+              if filter_meta contains 'hygiene' or filter_meta contains 'clean'
+                assign matched_cats = matched_cats | append: 'hygiene,health care,'
+              endif
+              if filter_meta contains 'toy' or filter_meta contains 'play'
+                assign matched_cats = matched_cats | append: 'toys,'
+              endif
+              if filter_meta contains 'travel' or filter_meta contains 'outdoor' or filter_meta contains 'gear'
+                assign matched_cats = matched_cats | append: 'travel,accessories,'
+              endif
+              if filter_meta contains 'collar' or filter_meta contains 'leash' or filter_meta contains 'walk'
+                assign matched_cats = matched_cats | append: 'collars,accessories,'
               endif
 
-              if primary_cat == blank
-                if product.type != blank and product.type != 'My Store 2' and product.type != 'My Store'
-                  assign primary_cat = product.type
-                else
-                  assign primary_cat = 'Grooming'
-                endif
-              endif
-
+              assign primary_cat = type_clean | default: first_real_col_title | default: 'Grooming'
               assign all_cats_combined = matched_cats | append: primary_cat | append: ',' | append: product.type | append: p_cols | append: ',' | append: p_tags
+              assign raw_meta = product.title | append: ' ' | append: p_tags | downcase
 
               assign detected_pets = 'dog,cat,puppy,senior'
               if raw_meta contains 'cat' or raw_meta contains 'kitten'

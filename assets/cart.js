@@ -113,9 +113,9 @@
             const unitCompInr =
               rawCompCents > unitCents
                 ? Math.round(rawCompCents / 100)
-                : Math.round(unitInr * 1.25);
+                : 0;
             const lineInr = unitInr * qty;
-            const lineCompInr = unitCompInr * qty;
+            const lineCompInr = unitCompInr > unitInr ? unitCompInr * qty : 0;
             const maxStock = Number(item.max_stock) || Number(rowEl.getAttribute('data-max-stock')) || 99;
             rowEl.setAttribute('data-max-stock', String(maxStock));
             rowEl.classList.remove('is-updating');
@@ -130,7 +130,8 @@
             }
             const lineTotalEl = rowEl.querySelector('[data-line-total]');
             if (lineTotalEl) {
-              lineTotalEl.innerHTML = `₹${lineInr.toLocaleString('en-IN')} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${lineCompInr.toLocaleString('en-IN')}</s>`;
+              const compHtml = lineCompInr > lineInr ? ` <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${lineCompInr.toLocaleString('en-IN')}</s>` : '';
+              lineTotalEl.innerHTML = `₹${lineInr.toLocaleString('en-IN')}${compHtml}`;
             }
           });
         } else {
@@ -138,7 +139,7 @@
             .map((item) => {
               const key = escapeHtml(item.key || item.id);
               const title = escapeHtml(item.product_title || item.title || 'Pet Care Essential');
-              const url = escapeHtml(item.url || '/products/pet-grooming-glove');
+              const url = escapeHtml(item.url || '/collections/all');
               const rawImg = item.featured_image?.url || item.image || defaultImg;
               const imgSrc = escapeHtml(rawImg);
 
@@ -168,9 +169,11 @@
               const unitCompInr =
                 rawCompCents > unitCents
                   ? Math.round(rawCompCents / 100)
-                  : Math.round(unitInr * 1.25);
+                  : 0;
               const lineInr = unitInr * qty;
-              const lineCompInr = unitCompInr * qty;
+              const lineCompInr = unitCompInr > unitInr ? unitCompInr * qty : 0;
+              const unitCompHtml = unitCompInr > unitInr ? ` <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${unitCompInr.toLocaleString('en-IN')}</s>` : '';
+              const lineCompHtml = lineCompInr > lineInr ? ` <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${lineCompInr.toLocaleString('en-IN')}</s>` : '';
               const maxStock = Number(item.max_stock) || 99;
 
               return `
@@ -183,13 +186,13 @@
                       <a href="${url}" class="wm-cart-item__title">${title}</a>
                       ${variantHtml}
                       <div class="wm-cart-item__mobile-price">
-                        ₹${unitInr.toLocaleString('en-IN')} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${unitCompInr.toLocaleString('en-IN')}</s>
+                        ₹${unitInr.toLocaleString('en-IN')}${unitCompHtml}
                       </div>
                     </div>
                   </div>
 
                   <div class="wm-cart-item__unit-col">
-                    <span class="wm-cart-item__unit-price">₹${unitInr.toLocaleString('en-IN')} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${unitCompInr.toLocaleString('en-IN')}</s></span>
+                    <span class="wm-cart-item__unit-price">₹${unitInr.toLocaleString('en-IN')}${unitCompHtml}</span>
                   </div>
 
                   <div class="wm-cart-item__qty-col">
@@ -205,7 +208,7 @@
                   </div>
 
                   <div class="wm-cart-item__total-col">
-                    <span class="wm-cart-item__line-total" data-line-total>₹${lineInr.toLocaleString('en-IN')} <s style="color:#9ca3af;font-weight:500;font-size:0.85em;margin-left:4px;">₹${lineCompInr.toLocaleString('en-IN')}</s></span>
+                    <span class="wm-cart-item__line-total" data-line-total>₹${lineInr.toLocaleString('en-IN')}${lineCompHtml}</span>
                   </div>
 
                   <div class="wm-cart-item__remove-col">
@@ -242,7 +245,7 @@
         const unitCompInr =
           rawCompCents > unitCents
             ? Math.round(rawCompCents / 100)
-            : Math.round(unitInr * 1.25);
+            : unitInr;
         subtotalInr += unitInr * qty;
         compareTotalInr += unitCompInr * qty;
       });
@@ -287,7 +290,8 @@
 
       const sumTotal = pageRoot.querySelector('[data-summary-total]');
       if (sumTotal) {
-        sumTotal.innerHTML = `₹${grandTotalInr.toLocaleString('en-IN')} <s style="color:#9ca3af;font-weight:500;font-size:0.82em;margin-left:5px;">₹${compareTotalInr.toLocaleString('en-IN')}</s>`;
+        const compSumHtml = compareTotalInr > grandTotalInr ? ` <s style="color:#9ca3af;font-weight:500;font-size:0.82em;margin-left:5px;">₹${compareTotalInr.toLocaleString('en-IN')}</s>` : '';
+        sumTotal.innerHTML = `₹${grandTotalInr.toLocaleString('en-IN')}${compSumHtml}`;
       }
 
       // Real-time Free Shipping Progress Bar update

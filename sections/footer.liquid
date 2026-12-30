@@ -40,7 +40,7 @@
   endif
 
   assign phone_num = section.settings.phone | default: '+91 77779 85896'
-  assign email_addr = section.settings.email | default: 'support@wagmart.com'
+  assign email_addr = section.settings.email | default: 'support@wag-mart.com'
   assign about_copy = section.settings.about_text | default: 'Everything your furry friends need, from everyday essentials to thoughtful pet-care products. Making life happier for pets and easier for pet parents.'
 -%}
 
@@ -722,7 +722,8 @@
     <section class="wm-trust-strip" aria-label="Store guarantees">
       <div class="wm-trust-strip__wrap">
         <div class="wm-trust-strip__grid">
-          <!-- 1. Free shipping -->
+          <!-- 1. Free shipping above threshold -->
+          {%- assign footer_ship_threshold = settings.free_shipping_threshold | default: 1000 | plus: 0 -%}
           <div class="wm-trust-strip__item">
             <span class="wm-trust-strip__icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -732,11 +733,11 @@
                 <circle cx="17.5" cy="17.5" r="2"></circle>
               </svg>
             </span>
-            <h3 class="wm-trust-strip__title">Free shipping</h3>
-            <p class="wm-trust-strip__subtitle">Order today, receive tomorrow</p>
+            <h3 class="wm-trust-strip__title">Free shipping above {{ footer_ship_threshold | times: 100 | money_without_trailing_zeros }}</h3>
+            <p class="wm-trust-strip__subtitle">Fast 3–7 business day pan-India delivery</p>
           </div>
 
-          <!-- 2. Price-match guarantee -->
+          <!-- 2. Value pricing -->
           <div class="wm-trust-strip__item">
             <span class="wm-trust-strip__icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -744,11 +745,11 @@
                 <circle cx="17" cy="7" r="1.25"></circle>
               </svg>
             </span>
-            <h3 class="wm-trust-strip__title">Price-match guarantee</h3>
-            <p class="wm-trust-strip__subtitle">Safe money when ordering with us</p>
+            <h3 class="wm-trust-strip__title">Honest everyday value</h3>
+            <p class="wm-trust-strip__subtitle">Save money when ordering direct with us</p>
           </div>
 
-          <!-- 3. Hassle-free exchange -->
+          <!-- 3. 7-day easy returns -->
           <div class="wm-trust-strip__item">
             <span class="wm-trust-strip__icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -756,19 +757,20 @@
                 <path d="M5 15h10a4.5 4.5 0 0 0 0-9h-3"></path>
               </svg>
             </span>
-            <h3 class="wm-trust-strip__title">Hassle-free exchange</h3>
-            <p class="wm-trust-strip__subtitle">Receive a slip for exchanges</p>
+            <h3 class="wm-trust-strip__title">7-day easy returns</h3>
+            <p class="wm-trust-strip__subtitle">Simple returns &amp; exchanges on eligible items</p>
           </div>
 
-          <!-- 4. 5.0 Google Reviews -->
+          <!-- 4. COD & UPI -->
           <div class="wm-trust-strip__item">
             <span class="wm-trust-strip__icon" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </span>
-            <h3 class="wm-trust-strip__title">5.0 Google Reviews</h3>
-            <p class="wm-trust-strip__subtitle">Customer satisfaction #1 priority</p>
+            <h3 class="wm-trust-strip__title">Pet-safe quality</h3>
+            <p class="wm-trust-strip__subtitle">COD, UPI &amp; secure online payments</p>
           </div>
         </div>
       </div>
@@ -780,7 +782,7 @@
           <div class="wm-site-cta__media">
             <img
               src="{{ cta_img_url }}"
-              alt="Wagmart Pet Care Essentials: dog food bag, bowl with kibble, grooming brush, shampoo bottle, rope toy and chew ball"
+              alt="Wagmart Pet Care Essentials: feeding bowl, grooming brush, shampoo bottle, rope toy and chew ball"
               class="wm-site-cta__img"
               loading="lazy"
               width="1200"
@@ -1001,7 +1003,7 @@
                 <li><a href="/policies/refund-policy" class="wm-footer-col__link">Refund Policy</a></li>
                 <li><a href="/policies/terms-of-service" class="wm-footer-col__link">Terms of Service</a></li>
                 <li><a href="/policies/privacy-policy" class="wm-footer-col__link">Privacy Policy</a></li>
-                <li><a href="/pages/faq" class="wm-footer-col__link">FAQs</a></li>
+                <li><a href="/pages/faqs" class="wm-footer-col__link">FAQs</a></li>
               {%- endif -%}
             </ul>
           </div>
@@ -1169,7 +1171,7 @@
       "type": "text",
       "id": "email",
       "label": "Customer Support Email",
-      "default": "support@wagmart.com"
+      "default": "support@wag-mart.com"
     },
     {
       "type": "textarea",

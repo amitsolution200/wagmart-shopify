@@ -12,8 +12,8 @@
   assign p_id = card_id | default: 'wm-item-1'
   assign p_handle = card_handle | default: ''
   assign p_sku = card_sku | default: ''
-  assign p_title = card_title | default: 'Gentle Silicone Pet Grooming & De-Shedding Brush'
-  assign p_url = card_url | default: '/products/pet-grooming-glove'
+  assign p_title = card_title | default: 'Gentle Silicone Pet Grooming Brush' | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip
+  assign p_url = card_url | default: routes.all_products_collection_url
   assign p_cat = card_category | default: 'Grooming'
   if p_cat == 'My Store 2' or p_cat == 'My Store' or p_cat == blank
     assign p_cat = 'Grooming'
@@ -99,7 +99,7 @@
       <img
         src="{{ p_img }}"
         alt="{{ p_title | escape }}"
-        class="wm-react-card__img-primary wm-plp-card__img absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        class="wm-react-card__img-primary wm-plp-card__img absolute inset-0 w-full h-full object-contain"
         width="600"
         height="750"
         loading="eager"
@@ -143,7 +143,7 @@
         type="button"
         class="wm-card__side-qv wm-plp-card__icon-btn w-7 h-7 rounded-full bg-white/95 hover:bg-white text-neutral-800 shadow-sm backdrop-blur-xs flex items-center justify-center p-0.5 cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
         data-quick-view-trigger
-        data-quick-view="{{ p_handle | default: p_id | default: 'pet-grooming-glove' | escape }}"
+        data-quick-view="{{ p_handle | default: p_id | escape }}"
         aria-label="Quick View {{ p_title | escape }}"
       >
         <svg class="w-3.5 h-3.5 stroke-[2] text-neutral-700 hover:text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">

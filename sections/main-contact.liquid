@@ -3,7 +3,7 @@
   Matches Reference Image 1 Layout & Structure with Wagmart Pet Brand Context:
   - Hero Section: Eyebrow badge, condensed display heading "GET IN TOUCH", scroll-linked pet hero image
   - Cream Container Section: #F5F2EF container, white badge, uppercase heading, and rock-solid 2-column split (Form Card Left + Info & Socials Right)
-  - Wagmart actual contact details: Phone (+91 77779 85896), Email (support@wagmart.com), Address, Hours
+  - Wagmart actual contact details: Phone (+91 77779 85896), Email (support@wag-mart.com), Address, Hours
   - Wagmart Brand Colors (#7A46E5, #1F2937, #FAF8F5) and typography (Bebas Neue + Nunito/Plus Jakarta Sans)
   - Map Section: Contained grayscale Google Maps embed
   - Native Wagmart Navbar and CTA+Footer are preserved via theme.liquid
@@ -27,7 +27,7 @@ Surat, Gujarat, 395004
   assign address_text = section.settings.address_text | default: multiline_default_address
   assign phone_number = section.settings.phone_number | default: '+91 77779 85896'
   assign phone_hours = section.settings.phone_hours | default: 'Mon – Sat: 9:00 AM – 7:00 PM IST'
-  assign email_address = section.settings.email_address | default: 'support@wagmart.com'
+  assign email_address = section.settings.email_address | default: 'support@wag-mart.com'
   assign opening_hours = section.settings.opening_hours | default: 'Monday – Saturday: 9:00 AM – 7:00 PM IST'
 
   assign map_query = section.settings.map_query | default: '21.234591,72.811109'
@@ -216,19 +216,187 @@ Surat, Gujarat, 395004
     width: 100%;
   }
 
-  .wagmart-select {
-    appearance: none;
-    cursor: pointer;
-    padding-right: 38px;
+  /* Custom Designed Dropdown (Replaces native HTML select popup) */
+  .wagmart-custom-select {
+    position: relative;
+    width: 100%;
   }
 
-  .wagmart-select-arrow {
+  .wagmart-custom-select__trigger {
+    width: 100%;
+    min-height: 50px;
+    border: 1px solid #E4E2E6;
+    border-radius: 10px;
+    padding: 12px 42px 12px 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #1F2421;
+    background-color: #FFFFFF;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .wagmart-custom-select__trigger:hover {
+    border-color: #C9C3D4;
+  }
+
+  .wagmart-custom-select__trigger:focus-visible,
+  .wagmart-custom-select.is-open .wagmart-custom-select__trigger {
+    border-color: #7A46E5;
+    box-shadow: 0 0 0 3px rgba(122, 70, 229, 0.15);
+  }
+
+  .wagmart-custom-select.is-invalid .wagmart-custom-select__trigger {
+    border-color: #EF4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+  }
+
+  .wagmart-custom-select__value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .wagmart-custom-select__value.is-placeholder {
+    color: #A09891;
+    font-weight: 400;
+  }
+
+  .wagmart-custom-select__arrow {
     position: absolute;
     right: 14px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
     color: #7A46E5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .wagmart-custom-select.is-open .wagmart-custom-select__arrow {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .wagmart-custom-select__menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background-color: #FFFFFF;
+    border: 1px solid #EAE6EE;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(17, 24, 39, 0.12), 0 2px 6px rgba(17, 24, 39, 0.04);
+    list-style: none;
+    margin: 0;
+    max-height: 280px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.985);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.18s ease;
+  }
+
+  .wagmart-custom-select.is-open .wagmart-custom-select__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  .wagmart-custom-select__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #1F2421;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .wagmart-custom-select__option:hover,
+  .wagmart-custom-select__option:focus-visible {
+    background-color: #F6F2FE;
+    color: #5B21B6;
+    outline: none;
+  }
+
+  .wagmart-custom-select__option.is-selected {
+    background-color: #F3ECFE;
+    color: #7A46E5;
+    font-weight: 700;
+  }
+
+  .wagmart-custom-select__check {
+    flex-shrink: 0;
+    opacity: 0;
+    color: #7A46E5;
+    transition: opacity 0.15s ease;
+  }
+
+  .wagmart-custom-select__option.is-selected .wagmart-custom-select__check {
+    opacity: 1;
+  }
+
+  .wagmart-custom-select__error {
+    display: none;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #DC2626;
+  }
+
+  .wagmart-custom-select.is-invalid .wagmart-custom-select__error {
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    .wagmart-custom-select__trigger {
+      min-height: 48px;
+      font-size: 14px;
+      padding: 11px 40px 11px 14px;
+    }
+
+    .wagmart-custom-select__menu {
+      max-height: 250px;
+      border-radius: 12px;
+    }
+
+    .wagmart-custom-select__option {
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
   }
 
   .wagmart-textarea {
@@ -644,26 +812,58 @@ Surat, Gujarat, 395004
                 </div>
 
                 <div class="wagmart-field">
-                  <label for="WagmartFormTopic" class="wagmart-input-label">Inquiry Topic <span style="color: #EF4444;">*</span></label>
-                  <div class="wagmart-select-wrap">
-                    <select
+                  <label for="WagmartFormTopicTrigger" class="wagmart-input-label">Inquiry Topic <span style="color: #EF4444;">*</span></label>
+                  <div class="wagmart-custom-select" data-wm-custom-select>
+                    <input
+                      type="hidden"
                       id="WagmartFormTopic"
                       name="contact[Topic]"
+                      value=""
                       required
-                      class="wagmart-input wagmart-select"
                     >
-                      <option value="" disabled selected>Select an inquiry topic...</option>
-                      <option value="Product Advice & Sizing">Product Advice & Sizing</option>
-                      <option value="Order Tracking & Shipping">Order Tracking & Shipping</option>
-                      <option value="Returns & Exchanges">Returns & Exchanges</option>
-                      <option value="Grooming & Hygiene Care">Grooming & Hygiene Care</option>
-                      <option value="Other Inquiries">Other Inquiries</option>
-                    </select>
-                    <div class="wagmart-select-arrow">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m6 9 6 6 6-6"/>
-                      </svg>
-                    </div>
+                    <button
+                      type="button"
+                      id="WagmartFormTopicTrigger"
+                      class="wagmart-custom-select__trigger"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-controls="WagmartFormTopicMenu"
+                      data-wm-select-trigger
+                    >
+                      <span class="wagmart-custom-select__value is-placeholder" data-wm-select-value>Select an inquiry topic...</span>
+                      <span class="wagmart-custom-select__arrow" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                      </span>
+                    </button>
+                    <ul
+                      id="WagmartFormTopicMenu"
+                      class="wagmart-custom-select__menu"
+                      role="listbox"
+                      aria-label="Inquiry Topic"
+                      data-wm-select-menu
+                    >
+                      {%- assign topic_options = 'Product Advice & Sizing|Order Tracking & Shipping|Returns & Exchanges|Grooming & Hygiene Care|Other Inquiries' | split: '|' -%}
+                      {%- for opt in topic_options -%}
+                        <li role="none">
+                          <button
+                            type="button"
+                            role="option"
+                            class="wagmart-custom-select__option"
+                            data-wm-select-option
+                            data-value="{{ opt | escape }}"
+                            aria-selected="false"
+                          >
+                            <span>{{ opt }}</span>
+                            <svg class="wagmart-custom-select__check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M20 6 9 17l-5-5"/>
+                            </svg>
+                          </button>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                    <span class="wagmart-custom-select__error" data-wm-select-error>Please select an inquiry topic.</span>
                   </div>
                 </div>
               </div>
@@ -882,6 +1082,108 @@ Surat, Gujarat, 395004
         toastClose.addEventListener('click', hideToast);
       }
 
+      // Custom Inquiry Topic Dropdown Controller
+      var customSelect = form.querySelector('[data-wm-custom-select]');
+      var selectTrigger = customSelect ? customSelect.querySelector('[data-wm-select-trigger]') : null;
+      var selectValueEl = customSelect ? customSelect.querySelector('[data-wm-select-value]') : null;
+      var selectHidden = document.getElementById('WagmartFormTopic');
+      var selectOptions = customSelect ? Array.prototype.slice.call(customSelect.querySelectorAll('[data-wm-select-option]')) : [];
+
+      function closeCustomSelect() {
+        if (!customSelect || !selectTrigger) return;
+        customSelect.classList.remove('is-open');
+        selectTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function openCustomSelect() {
+        if (!customSelect || !selectTrigger) return;
+        customSelect.classList.add('is-open');
+        selectTrigger.setAttribute('aria-expanded', 'true');
+      }
+
+      function setCustomSelectValue(val) {
+        if (!selectHidden || !selectValueEl) return;
+        selectHidden.value = val || '';
+        if (val) {
+          selectValueEl.textContent = val;
+          selectValueEl.classList.remove('is-placeholder');
+          if (customSelect) customSelect.classList.remove('is-invalid');
+        } else {
+          selectValueEl.textContent = 'Select an inquiry topic...';
+          selectValueEl.classList.add('is-placeholder');
+        }
+        selectOptions.forEach(function(opt) {
+          var isMatch = opt.getAttribute('data-value') === val;
+          opt.classList.toggle('is-selected', isMatch);
+          opt.setAttribute('aria-selected', String(isMatch));
+        });
+      }
+
+      if (customSelect && selectTrigger) {
+        selectTrigger.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (customSelect.classList.contains('is-open')) {
+            closeCustomSelect();
+          } else {
+            openCustomSelect();
+          }
+        });
+
+        selectTrigger.addEventListener('keydown', function(ev) {
+          if (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openCustomSelect();
+            if (selectOptions[0]) selectOptions[0].focus();
+          } else if (ev.key === 'Escape') {
+            closeCustomSelect();
+          }
+        });
+
+        selectOptions.forEach(function(opt, idx) {
+          opt.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setCustomSelectValue(opt.getAttribute('data-value') || '');
+            closeCustomSelect();
+            selectTrigger.focus();
+          });
+
+          opt.addEventListener('keydown', function(ev) {
+            if (ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              var next = selectOptions[(idx + 1) % selectOptions.length];
+              if (next) next.focus();
+            } else if (ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              var prev = selectOptions[(idx - 1 + selectOptions.length) % selectOptions.length];
+              if (prev) prev.focus();
+            } else if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              setCustomSelectValue(opt.getAttribute('data-value') || '');
+              closeCustomSelect();
+              selectTrigger.focus();
+            } else if (ev.key === 'Escape') {
+              ev.preventDefault();
+              closeCustomSelect();
+              selectTrigger.focus();
+            }
+          });
+        });
+
+        document.addEventListener('click', function(ev) {
+          if (!customSelect.contains(ev.target)) {
+            closeCustomSelect();
+          }
+        });
+
+        form.addEventListener('reset', function() {
+          setCustomSelectValue('');
+          closeCustomSelect();
+          customSelect.classList.remove('is-invalid');
+        });
+      }
+
       // 1. Clean up URL if opened with leftover contact params (never trigger toast on page load)
       try {
         if (window.history && window.history.replaceState) {
@@ -918,7 +1220,13 @@ Surat, Gujarat, 395004
         }
 
         // Required fields validation
-        if (!nameVal || !emailVal || !topicVal || !msgVal) {
+        if (!topicVal) {
+          if (customSelect) customSelect.classList.add('is-invalid');
+          if (selectTrigger) selectTrigger.focus();
+          openCustomSelect();
+          return;
+        }
+        if (!nameVal || !emailVal || !msgVal) {
           if (typeof form.reportValidity === 'function') form.reportValidity();
           return;
         }
@@ -1092,7 +1400,7 @@ Surat, Gujarat, 395004
       "type": "text",
       "id": "email_address",
       "label": "Support Email",
-      "default": "support@wagmart.com"
+      "default": "support@wag-mart.com"
     },
     {
       "type": "text",

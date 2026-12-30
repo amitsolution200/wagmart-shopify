@@ -24,21 +24,18 @@
       assign prod_max_qty = 99
     endif
     assign prod_available = true
-    assign prod_title = product.title
+    assign prod_title = product.title | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip
     assign prod_url = product.url
     assign prod_desc = product.description | strip_html | strip
     if prod_desc == blank
       assign prod_desc = 'Crafted with pet-safe, vet-approved materials for daily comfort and care.'
     endif
-    assign prod_price_num = product.price | divided_by: 100
+    assign prod_price_num = product.price | divided_by: 100.0 | round
     assign prod_price = '₹' | append: prod_price_num
     assign prod_comp_num = 0
     assign prod_compare_price = ''
     if product.compare_at_price > product.price
-      assign prod_comp_num = product.compare_at_price | divided_by: 100
-      assign prod_compare_price = '₹' | append: prod_comp_num
-    else
-      assign prod_comp_num = prod_price_num | times: 125 | divided_by: 100 | round
+      assign prod_comp_num = product.compare_at_price | divided_by: 100.0 | round
       assign prod_compare_price = '₹' | append: prod_comp_num
     endif
 
@@ -64,42 +61,52 @@
     assign prod_badge = mock_badge | default: ''
 
     assign p_cols_text = ''
+    assign first_real_col_title = ''
     for col in product.collections
-      assign p_cols_text = p_cols_text | append: ' ' | append: col.title | append: ' ' | append: col.handle
+      unless col.handle == 'all' or col.handle == 'frontpage'
+        if first_real_col_title == blank
+          assign first_real_col_title = col.title
+        endif
+        assign p_cols_text = p_cols_text | append: ' ' | append: col.handle
+      endunless
     endfor
-    assign p_tags_text = product.tags | join: ' '
-    assign search_meta = product.title | append: ' ' | append: product.type | append: ' ' | append: p_tags_text | append: ' ' | append: p_cols_text | downcase
+    assign type_clean = product.type | strip
+    if type_clean == 'My Store' or type_clean == 'My Store 2'
+      assign type_clean = ''
+    endif
+    assign filter_meta = type_clean | append: ' ' | append: p_cols_text | downcase
 
     assign cat_list = ''
-    if search_meta contains 'groom' or search_meta contains 'brush' or search_meta contains 'glove' or search_meta contains 'shampoo' or search_meta contains 'bath' or search_meta contains 'massage' or search_meta contains 'slicker' or search_meta contains 'comb' or search_meta contains 'rake' or search_meta contains 'deshed' or search_meta contains 'roller' or search_meta contains 'hair' or search_meta contains 'fur' or search_meta contains 'nail' or search_meta contains 'clipper' or search_meta contains 'grinder'
+    if filter_meta contains 'groom'
       assign cat_list = cat_list | append: 'grooming,'
     endif
-    if search_meta contains 'feed' or search_meta contains 'bowl' or search_meta contains 'water' or search_meta contains 'dispenser' or search_meta contains 'bottle' or search_meta contains 'food' or search_meta contains 'kibble' or search_meta contains 'treat' or search_meta contains 'meal'
+    if filter_meta contains 'feed'
       assign cat_list = cat_list | append: 'feeding,'
     endif
-    if search_meta contains 'hygiene' or search_meta contains 'care' or search_meta contains 'health' or search_meta contains 'supplement' or search_meta contains 'vitamin' or search_meta contains 'dental' or search_meta contains 'tooth' or search_meta contains 'oral' or search_meta contains 'paw' or search_meta contains 'cleaner' or search_meta contains 'shampoo' or search_meta contains 'wipe' or search_meta contains 'nail' or search_meta contains 'grinder' or search_meta contains 'clipper'
+    if filter_meta contains 'hygiene' or filter_meta contains 'clean'
       assign cat_list = cat_list | append: 'hygiene,'
     endif
-    if search_meta contains 'toy' or search_meta contains 'ball' or search_meta contains 'rope' or search_meta contains 'chew' or search_meta contains 'plush' or search_meta contains 'squeak' or search_meta contains 'play' or search_meta contains 'teaser'
+    if filter_meta contains 'toy' or filter_meta contains 'play'
       assign cat_list = cat_list | append: 'toys,'
     endif
-    if search_meta contains 'travel' or search_meta contains 'carrier' or search_meta contains 'car' or search_meta contains 'seat' or search_meta contains 'hammock' or search_meta contains 'walk' or search_meta contains 'leash' or search_meta contains 'harness' or search_meta contains 'bottle' or search_meta contains 'bag' or search_meta contains 'accessor'
+    if filter_meta contains 'travel' or filter_meta contains 'outdoor' or filter_meta contains 'gear'
       assign cat_list = cat_list | append: 'travel,'
     endif
-    if search_meta contains 'collar' or search_meta contains 'leash' or search_meta contains 'harness' or search_meta contains 'rope' or search_meta contains 'retractable' or search_meta contains 'fashion' or search_meta contains 'apparel' or search_meta contains 'bandana' or search_meta contains 'accessor'
+    if filter_meta contains 'collar' or filter_meta contains 'leash' or filter_meta contains 'walk'
       assign cat_list = cat_list | append: 'collars,'
     endif
     if cat_list == blank
-      assign cat_list = product.type | default: 'grooming' | downcase
+      assign cat_list = type_clean | default: 'grooming' | downcase
     endif
     assign prod_category = cat_list
+    assign prod_display_badge = type_clean | default: first_real_col_title | default: mock_badge
   else
     assign prod_id = mock_id | default: 'prod-default'
     assign prod_handle = ''
     assign prod_sku = ''
     assign prod_available = true
     assign prod_title = mock_title | default: 'Paw Cleaner Kit'
-    assign prod_url = mock_url | default: collections['all'].products.first.url | default: '/products/pet-grooming-glove'
+    assign prod_url = mock_url | default: collections['all'].products.first.url | default: routes.all_products_collection_url
     assign prod_desc = mock_subtitle | default: mock_desc | default: 'All-in-one gentle silicone dog paw washing cup and grooming slicker brush kit.'
     assign prod_price = mock_price | default: '₹799'
     assign prod_compare_price = mock_original_price | default: mock_compare_price | default: ''
@@ -114,14 +121,14 @@
   endif
 -%}
 
-{%- assign badge_label = '' -%}
-{%- assign cat_first = prod_category | split: ',' | first | default: 'Grooming' | strip | capitalize -%}
-{%- if cat_first != blank -%}
-  {%- assign badge_label = cat_first -%}
-{%- elsif prod_badge != blank -%}
-  {%- assign badge_label = prod_badge | capitalize -%}
-{%- else -%}
-  {%- assign badge_label = 'Grooming' -%}
+{%- assign badge_label = prod_display_badge | default: '' -%}
+{%- if badge_label == blank -%}
+  {%- assign cat_first = prod_category | split: ',' | first | strip | capitalize -%}
+  {%- if cat_first != blank -%}
+    {%- assign badge_label = cat_first -%}
+  {%- elsif prod_badge != blank -%}
+    {%- assign badge_label = prod_badge | capitalize -%}
+  {%- endif -%}
 {%- endif -%}
 
 <div
@@ -163,7 +170,7 @@
         loading="lazy"
         width="600"
         height="750"
-        class="wm-react-card__img-primary absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        class="wm-react-card__img-primary absolute inset-0 w-full h-full object-contain"
         onerror="this.onerror=null;this.src='{{ fallback_asset_img }}';"
       >
     </a>
@@ -196,7 +203,7 @@
         type="button"
         class="wm-card__side-qv w-7 h-7 rounded-full bg-white/95 hover:bg-white text-neutral-800 shadow-sm backdrop-blur-xs flex items-center justify-center p-0.5 cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
         data-quick-view-trigger
-        data-quick-view="{{ prod_handle | default: prod_id | default: 'pet-grooming-glove' | escape }}"
+        data-quick-view="{{ prod_handle | default: prod_id | escape }}"
         aria-label="Quick View {{ prod_title | escape }}"
       >
         <svg class="w-3.5 h-3.5 stroke-[2] text-neutral-700 hover:text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">

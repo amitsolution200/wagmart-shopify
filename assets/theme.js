@@ -193,8 +193,9 @@
           const unitPrice = Number(existing.final_price) || Number(existing.price) || 0;
           existing.final_line_price = unitPrice * existing.quantity;
         } else {
-          const priceVal = (mockItem && mockItem.price) || 79900;
-          const compareVal = (mockItem && (mockItem.compare_at_price || mockItem.original_price)) || Math.round(priceVal * 1.25);
+          const priceVal = (mockItem && mockItem.price) || 0;
+          const rawCompareVal = (mockItem && (mockItem.compare_at_price || mockItem.original_price)) || 0;
+          const compareVal = rawCompareVal > priceVal ? rawCompareVal : 0;
           const itemTitle = (mockItem && (mockItem.name || mockItem.title)) || 'Product';
           const newItem = {
             _wm_v2: true,
@@ -206,7 +207,7 @@
             product_title: itemTitle,
             variant_title: (mockItem && mockItem.variant_title) || 'Standard Pack',
             vendor: (mockItem && mockItem.vendor) || 'Wagmart',
-            url: (mockItem && mockItem.url) || '/products/pet-grooming-glove',
+            url: (mockItem && mockItem.url) || '/collections/all',
             price: priceVal,
             final_price: priceVal,
             compare_at_price: compareVal,
@@ -299,7 +300,7 @@
       // 3. Optimistic local state update
       window.WagmartMaxStock = window.WagmartMaxStock || {};
       if (!window._wagmartStockMapLoaded) {
-        const mapEl = document.getElementById('cart-drawer-stock-map');
+        const mapEl = document.getElementById('wm-global-stock-map') || document.getElementById('cart-drawer-stock-map');
         if (mapEl) {
           try {
             Object.assign(window.WagmartMaxStock, JSON.parse(mapEl.textContent || '{}'));
@@ -586,7 +587,7 @@
 
           window.WagmartMaxStock = window.WagmartMaxStock || {};
           if (!window._wagmartStockMapLoaded) {
-            const mapEl = document.getElementById('cart-drawer-stock-map');
+            const mapEl = document.getElementById('wm-global-stock-map') || document.getElementById('cart-drawer-stock-map');
             if (mapEl) {
               try {
                 Object.assign(window.WagmartMaxStock, JSON.parse(mapEl.textContent || '{}'));
@@ -617,7 +618,7 @@
               const unitCompInr =
                 rawCompCents > unitPriceCents
                   ? Math.round(rawCompCents / 100)
-                  : Math.round(unitPriceInr * 1.25);
+                  : 0;
               const qtyNum = Number(item.quantity) || 1;
               const itemVarKey = String(item.variant_id || item.id || '');
               const itemMaxStock =
@@ -626,7 +627,7 @@
                   : 99;
               const isPlusDisabled = qtyNum >= itemMaxStock;
               const linePriceInr = unitPriceInr * qtyNum;
-              const lineCompInr = unitCompInr * qtyNum;
+              const lineCompInr = unitCompInr > unitPriceInr ? unitCompInr * qtyNum : linePriceInr;
               totalPriceInr += linePriceInr;
               totalCompInr += lineCompInr;
 
@@ -644,7 +645,15 @@
               const priceEl = row.querySelector('.wm-line__price');
               if (priceEl) priceEl.textContent = `₹${linePriceInr.toLocaleString('en-IN')}`;
               const compEl = row.querySelector('.wm-line__compare-price');
-              if (compEl) compEl.textContent = `₹${lineCompInr.toLocaleString('en-IN')}`;
+              if (compEl) {
+                if (lineCompInr > linePriceInr) {
+                  compEl.textContent = `₹${lineCompInr.toLocaleString('en-IN')}`;
+                  compEl.hidden = false;
+                } else {
+                  compEl.textContent = '';
+                  compEl.hidden = true;
+                }
+              }
             });
           } else {
             listContainer.innerHTML = WagmartState.cart.items
@@ -674,7 +683,7 @@
                 const unitCompInr =
                   rawCompCents > unitPriceCents
                     ? Math.round(rawCompCents / 100)
-                    : Math.round(unitPriceInr * 1.25);
+                    : 0;
                 const qtyNum = Number(item.quantity) || 1;
                 const itemVarKey = String(item.variant_id || item.id || '');
                 const itemMaxStock =
@@ -683,7 +692,7 @@
                     : 99;
                 const isPlusDisabled = qtyNum >= itemMaxStock;
                 const linePriceInr = unitPriceInr * qtyNum;
-                const lineCompInr = unitCompInr * qtyNum;
+                const lineCompInr = unitCompInr > unitPriceInr ? unitCompInr * qtyNum : linePriceInr;
                 totalPriceInr += linePriceInr;
                 totalCompInr += lineCompInr;
 
@@ -715,7 +724,7 @@
                       <div class="wm-line__right-group">
                         <div class="wm-line__price-group">
                           <span class="wm-line__price">₹${linePriceInr.toLocaleString('en-IN')}</span>
-                          <s class="wm-line__compare-price">₹${lineCompInr.toLocaleString('en-IN')}</s>
+                          ${lineCompInr > linePriceInr ? `<s class="wm-line__compare-price">₹${lineCompInr.toLocaleString('en-IN')}</s>` : ''}
                         </div>
                         <button type="button" class="wm-line__remove-btn" data-cart-remove="${key}" aria-label="Remove ${title}">
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -735,7 +744,8 @@
           }
 
           if (subtotalEl) {
-            subtotalEl.innerHTML = `<span class="wm-cart__subtotal-price">₹${totalPriceInr.toLocaleString('en-IN')}</span> <s class="wm-cart__subtotal-compare">₹${totalCompInr.toLocaleString('en-IN')}</s>`;
+            const subCompHtml = totalCompInr > totalPriceInr ? ` <s class="wm-cart__subtotal-compare">₹${totalCompInr.toLocaleString('en-IN')}</s>` : '';
+            subtotalEl.innerHTML = `<span class="wm-cart__subtotal-price">₹${totalPriceInr.toLocaleString('en-IN')}</span>${subCompHtml}`;
           }
 
           if (shippingBar) {
@@ -809,23 +819,82 @@
   // 2. WISHLIST INTEGRATION (LocalStorage)
   // =========================================================================
   const Wishlist = {
+    sanitize() {
+      if (!Array.isArray(WagmartState.wishlist)) {
+        WagmartState.wishlist = [];
+      }
+      const beforeLen = WagmartState.wishlist.length;
+      const seen = new Set();
+      WagmartState.wishlist = WagmartState.wishlist.filter((p) => {
+        if (!p || !p.id) return false;
+        const cleanName = String(p.name || p.title || '').trim();
+        if (!cleanName || cleanName.toLowerCase() === 'undefined' || cleanName.toLowerCase() === 'null') {
+          return false;
+        }
+        const key = String(p.id);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        p.id = key;
+        p.name = cleanName;
+        const rawDisp = String(p.priceDisplay || p.price || '').trim();
+        if (!rawDisp || rawDisp.toLowerCase().includes('undefined') || rawDisp.toLowerCase().includes('null')) {
+          p.priceDisplay = '';
+        } else {
+          p.priceDisplay = rawDisp.startsWith('₹') ? rawDisp : '₹' + rawDisp.replace(/[^\d.,]/g, '');
+        }
+        if (p.image && (String(p.image).toLowerCase() === 'undefined' || String(p.image).toLowerCase() === 'null')) {
+          p.image = '';
+        }
+        return true;
+      });
+      if (WagmartState.wishlist.length !== beforeLen) {
+        this.save();
+      }
+    },
+
     init() {
+      this.sanitize();
       this.render();
     },
 
     toggle(product) {
-      const index = WagmartState.wishlist.findIndex((p) => p.id == product.id);
+      if (!product || !product.id) return;
+      const idStr = String(product.id);
+      const index = WagmartState.wishlist.findIndex((p) => String(p.id) === idStr);
       if (index > -1) {
         WagmartState.wishlist.splice(index, 1);
       } else {
-        WagmartState.wishlist.push(product);
+        const cleanName = String(product.name || product.title || '').trim();
+        if (!cleanName || cleanName.toLowerCase() === 'undefined') return;
+        const rawPrice = String(product.priceDisplay || product.price || '').trim();
+        const priceDisplay =
+          rawPrice && !rawPrice.toLowerCase().includes('undefined')
+            ? rawPrice.startsWith('₹')
+              ? rawPrice
+              : '₹' + rawPrice.replace(/[^\d.,]/g, '')
+            : '';
+        WagmartState.wishlist.push({
+          id: idStr,
+          name: cleanName,
+          price: product.price || priceDisplay,
+          priceDisplay,
+          image: product.image && String(product.image) !== 'undefined' ? String(product.image) : '',
+          url: product.url || '',
+        });
       }
       this.save();
       this.render();
     },
 
     remove(productId) {
-      WagmartState.wishlist = WagmartState.wishlist.filter((p) => p.id != productId);
+      const idStr = String(productId || '');
+      WagmartState.wishlist = WagmartState.wishlist.filter((p) => String(p.id) !== idStr);
+      this.save();
+      this.render();
+    },
+
+    clear() {
+      WagmartState.wishlist = [];
       this.save();
       this.render();
     },
@@ -859,6 +928,15 @@
         } else {
           el.classList.add('hidden');
         }
+      });
+      document.querySelectorAll('[data-wishlist-drawer-count]').forEach((el) => {
+        el.textContent = String(count);
+      });
+      document.querySelectorAll('[data-wishlist-drawer-label]').forEach((el) => {
+        el.textContent = count === 1 ? 'item saved' : 'items saved';
+      });
+      document.querySelectorAll('[data-wishlist-clear]').forEach((el) => {
+        el.classList.toggle('hidden', count === 0);
       });
 
       // Update wishlist heart icons on all product cards
@@ -894,56 +972,95 @@
 
       // Also sync PDP wishlist buttons
       document.querySelectorAll('[data-pdp-wishlist]').forEach((btn) => {
-        const pdpRoot = btn.closest('[data-product-id]') || document.querySelector('[data-pdp-product-id]');
-        const prodId = pdpRoot ? pdpRoot.getAttribute('data-product-id') : 'pet-grooming-glove';
+        const prodId =
+          btn.getAttribute('data-product-id') ||
+          btn.closest('[data-product-id]')?.getAttribute('data-product-id') ||
+          document.querySelector('[data-pdp-product-id]')?.getAttribute('data-pdp-product-id') ||
+          'pet-grooming-glove';
         const isWishlisted = WagmartState.wishlist.some((p) => String(p.id) === String(prodId));
         btn.classList.toggle('is-active', isWishlisted);
         btn.classList.toggle('is-wishlisted', isWishlisted);
+        btn.setAttribute('aria-pressed', String(isWishlisted));
+        btn.setAttribute('aria-label', isWishlisted ? 'Remove from wishlist' : 'Add to wishlist');
         const heartSvg = btn.querySelector('svg');
         if (heartSvg) {
-          heartSvg.setAttribute('fill', '#EF4444');
-          heartSvg.setAttribute('stroke', '#EF4444');
-          heartSvg.style.fill = '#EF4444';
-          heartSvg.style.stroke = '#EF4444';
-          heartSvg.style.color = '#EF4444';
+          if (isWishlisted) {
+            heartSvg.setAttribute('fill', '#EF4444');
+            heartSvg.setAttribute('stroke', '#EF4444');
+            heartSvg.style.fill = '#EF4444';
+            heartSvg.style.stroke = '#EF4444';
+            heartSvg.style.color = '#EF4444';
+          } else {
+            heartSvg.setAttribute('fill', 'none');
+            heartSvg.setAttribute('stroke', 'currentColor');
+            heartSvg.style.fill = 'none';
+            heartSvg.style.stroke = '';
+            heartSvg.style.color = '';
+          }
         }
       });
 
       // Update Wishlist Drawer Content
       const listContainer = document.getElementById('wishlist-items-container');
       const emptyContainer = document.getElementById('wishlist-empty-state');
+      const modalEl = document.getElementById('wishlist-modal');
+      const fallbackImg = modalEl?.getAttribute('data-fallback-img') || '';
       if (!listContainer) return;
 
       if (count === 0) {
         listContainer.classList.add('hidden');
+        listContainer.innerHTML = '';
         if (emptyContainer) emptyContainer.classList.remove('hidden');
       } else {
         if (emptyContainer) emptyContainer.classList.add('hidden');
         listContainer.classList.remove('hidden');
 
         listContainer.innerHTML = WagmartState.wishlist
-          .map((prod) => `
-            <div class="p-3.5 bg-neutral-50 rounded-2xl border border-[#EAE5D9] flex items-center gap-3.5" data-wishlist-item="${prod.id}">
-              <div class="w-16 h-16 bg-white rounded-xl p-1.5 border border-[#F0EBE1] flex-shrink-0 flex items-center justify-center overflow-hidden">
-                <img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-contain">
+          .map((prod) => {
+            const safeId = escapeHtml(String(prod.id));
+            const safeName = escapeHtml(String(prod.name || 'Wagmart Product'));
+            const safePrice = escapeHtml(String(prod.priceDisplay || ''));
+            const imgSrc = prod.image || fallbackImg;
+            const safeImg = escapeHtml(String(imgSrc));
+            const safeFallback = escapeHtml(String(fallbackImg));
+            const safeUrl = prod.url ? escapeHtml(String(prod.url)) : '';
+            const titleHtml = safeUrl
+              ? `<a href="${safeUrl}" class="wm-wishlist-line__title">${safeName}</a>`
+              : `<span class="wm-wishlist-line__title">${safeName}</span>`;
+            return `
+            <li class="wm-wishlist-line" data-wishlist-item="${safeId}">
+              <div class="wm-line__media">
+                ${safeImg ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.onerror=null;${safeFallback ? `this.src='${safeFallback}';` : "this.style.display='none';"}">` : ''}
               </div>
-              <div class="flex-1 min-w-0">
-                <span class="text-[10px] font-bold text-gray-400 uppercase">WAGMART</span>
-                <h4 class="font-bold text-sm text-[#111827] truncate">${prod.name}</h4>
-                <p class="text-xs text-[#7a46e5] font-semibold">${prod.priceDisplay || '₹' + prod.price}</p>
-                <div class="mt-2">
-                  <button type="button" class="px-3 py-1.5 bg-black hover:bg-[#222222] text-white text-xs font-semibold rounded-full flex items-center gap-1.5 cursor-pointer" data-wishlist-add-cart="${prod.id}">
-                    <span>Move to Cart</span>
-                  </button>
+              <div class="wm-line__details">
+                <div class="wm-line__top">
+                  ${titleHtml}
+                </div>
+                <div class="wm-wishlist-line__bottom">
+                  ${safePrice ? `<span class="wm-wishlist-line__price">${safePrice}</span>` : '<span></span>'}
+                  <div class="wm-wishlist-line__actions">
+                    <button type="button" class="wm-wishlist-line__icon-btn" data-wishlist-add-cart="${safeId}" title="Move to cart" aria-label="Move ${safeName} to cart">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="8" cy="21" r="1"></circle>
+                        <circle cx="19" cy="21" r="1"></circle>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="wm-wishlist-line__icon-btn wm-wishlist-line__icon-btn--delete" data-wishlist-remove="${safeId}" title="Remove from wishlist" aria-label="Remove ${safeName} from wishlist">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        <line x1="10" x2="10" y1="11" y2="17"></line>
+                        <line x1="14" x2="14" y1="11" y2="17"></line>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <button type="button" class="p-2 text-gray-400 hover:text-red-500 transition cursor-pointer" data-wishlist-remove="${prod.id}">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-              </button>
-            </div>
-          `)
+            </li>
+          `;
+          })
           .join('');
       }
     },
@@ -967,18 +1084,18 @@
     variants: [],
     options: [],
     selectedOptions: [],
-    selectedVariantId: '47698787172524',
+    selectedVariantId: '',
     isAvailable: true,
     currentProduct: {
-      id: '47698787172524',
-      title: 'Pet Grooming Glove',
-      category: 'GROOMING',
-      sku: 'PGG-001',
-      priceVal: 330,
+      id: '',
+      title: '',
+      category: '',
+      sku: '',
+      priceVal: 0,
       compareVal: 0,
       image: '',
-      url: '/products/pet-grooming-glove',
-      desc: 'Crafted with pet-safe, vet-approved materials for daily comfort and care.',
+      url: '/collections/all',
+      desc: '',
     },
 
     // Strip unwanted kilogram / gram / per-kg pricing labels from Quick View display strings
@@ -1285,7 +1402,7 @@
           const cVal = Math.round((Number(matched.compare_at_price) || 0) / 100);
           if (pVal > 0) {
             this.currentProduct.priceVal = pVal;
-            this.currentProduct.compareVal = cVal > pVal ? cVal : Math.round(pVal * 1.25);
+            this.currentProduct.compareVal = cVal > pVal ? cVal : 0;
           }
           if (matched.sku) {
             this.currentProduct.sku = this.deriveSku(this.currentProduct.title, matched.id, matched.sku);
@@ -1366,15 +1483,15 @@
 
       const cleanTitle = this.sanitizeWeightText(p.title) || 'Pet Care Essential';
       const cleanDesc = this.sanitizeWeightText(p.desc) || 'Crafted with pet-safe, vet-approved materials for daily comfort and care.';
-      const priceValNum = Math.round(Number(p.priceVal) || 330);
+      const priceValNum = Math.round(Number(p.priceVal) || 0);
       const compValNum =
-        Number(p.compareVal) > priceValNum ? Math.round(Number(p.compareVal)) : Math.round(priceValNum * 1.25);
+        Number(p.compareVal) > priceValNum ? Math.round(Number(p.compareVal)) : 0;
       const priceStr = `₹${priceValNum.toLocaleString('en-IN')}`;
       const hasDiscount = compValNum > priceValNum && compValNum > 0;
       const compareStr = hasDiscount ? `₹${compValNum.toLocaleString('en-IN')}` : '';
       const discountPct = hasDiscount ? Math.round(((compValNum - priceValNum) / compValNum) * 100) : 0;
 
-      const targetUrl = p.url || '/products/pet-grooming-glove';
+      const targetUrl = p.url || '/collections/all';
       if (qvTitle) qvTitle.textContent = cleanTitle;
       if (qvTitleLink) qvTitleLink.href = targetUrl;
       if (qvImageLink) qvImageLink.href = targetUrl;
@@ -1424,7 +1541,7 @@
       if (qvDesc) qvDesc.textContent = cleanDesc;
 
       if (qvFullLink) {
-        qvFullLink.href = p.url || '/products/pet-grooming-glove';
+        qvFullLink.href = p.url || '/collections/all';
         qvFullLink.hidden = false;
       }
 
@@ -1448,7 +1565,7 @@
         qvProxy.setAttribute('data-product-price', priceStr);
         qvProxy.setAttribute('data-product-compare-price', compareStr);
         qvProxy.setAttribute('data-product-image', this.images[0] || p.image || '');
-        qvProxy.setAttribute('data-product-url', p.url || '/products/pet-grooming-glove');
+        qvProxy.setAttribute('data-product-url', p.url || '/collections/all');
       }
 
       this.syncCartStepper();
@@ -1457,7 +1574,7 @@
     getMaxVariantQty(variantId) {
       window.WagmartMaxStock = window.WagmartMaxStock || {};
       if (!window._wagmartStockMapLoaded) {
-        const mapEl = document.getElementById('cart-drawer-stock-map') || document.getElementById('wm-qv-stock-map');
+        const mapEl = document.getElementById('wm-global-stock-map') || document.getElementById('cart-drawer-stock-map') || document.getElementById('wm-qv-stock-map');
         if (mapEl) {
           try {
             Object.assign(window.WagmartMaxStock, JSON.parse(mapEl.textContent || '{}'));
@@ -1661,7 +1778,7 @@
       let img = '';
       let extraImages = '';
       let desc = '';
-      let url = '/products/pet-grooming-glove';
+      let url = '/collections/all';
       let prodId = '47698787172524';
       let handle = '';
       let rawSku = '';
@@ -1708,7 +1825,7 @@
           card.getAttribute('data-url') ||
           card.getAttribute('data-product-url') ||
           card.querySelector('a[href*="/products/"]')?.getAttribute('href') ||
-          (handle ? `/products/${handle}` : '/products/pet-grooming-glove');
+          (handle ? `/products/${handle}` : '/collections/all');
         rating = card.getAttribute('data-rating') || '';
         reviews = card.getAttribute('data-reviews') || '';
 
@@ -1739,7 +1856,7 @@
         category: category || 'GROOMING',
         sku: this.deriveSku(title, prodId, rawSku),
         priceVal,
-        compareVal: compareVal > priceVal ? compareVal : Math.round(priceVal * 1.25),
+        compareVal: compareVal > priceVal ? compareVal : 0,
         image: img,
         url,
         desc: this.sanitizeWeightText(desc),
@@ -1800,9 +1917,7 @@
               this.currentProduct.compareVal =
                 compInr > this.currentProduct.priceVal
                   ? compInr
-                  : this.currentProduct.compareVal > this.currentProduct.priceVal
-                  ? this.currentProduct.compareVal
-                  : Math.round(this.currentProduct.priceVal * 1.25);
+                  : 0;
               if (firstAvail.sku) {
                 this.currentProduct.sku = this.deriveSku(p.title, firstAvail.id, firstAvail.sku);
               }
@@ -1884,7 +1999,7 @@
           price: Math.round((p.priceVal || 0) * 100),
           compare_at_price: p.compareVal > p.priceVal ? Math.round(p.compareVal * 100) : Math.round((p.priceVal || 0) * 100),
           image: this.images[0] || p.image || '',
-          url: p.url || '/products/pet-grooming-glove',
+          url: p.url || '/collections/all',
         });
 
         this.showFeedback('');
@@ -1936,7 +2051,7 @@
           price: Math.round(p.priceVal * 100),
           compare_at_price: p.compareVal > p.priceVal ? Math.round(p.compareVal * 100) : Math.round(p.priceVal * 100),
           image: this.images[0] || p.image || '',
-          url: p.url || '/products/pet-grooming-glove',
+          url: p.url || '/collections/all',
         });
 
         const isNumericShopifyVariant = !isNaN(Number(variantId)) && Number(variantId) > 0;
@@ -2063,16 +2178,19 @@
     let isPaused = false;
     let autoInterval = null;
     let touchStartX = null;
+    let touchStartY = null;
 
     function showSlide(index) {
       currentSlide = (index + slides.length) % slides.length;
       slides.forEach((slide, i) => {
         if (i === currentSlide) {
+          slide.classList.add('is-active', 'opacity-100', 'z-10');
           slide.classList.remove('opacity-0', '-z-10', 'pointer-events-none');
-          slide.classList.add('opacity-100', 'z-10');
+          slide.setAttribute('aria-hidden', 'false');
         } else {
-          slide.classList.remove('opacity-100', 'z-10');
-          slide.classList.add('opacity-0', '-z-10', 'pointer-events-none');
+          slide.classList.remove('is-active', 'opacity-100', 'z-10');
+          slide.classList.add('opacity-0', 'pointer-events-none');
+          slide.setAttribute('aria-hidden', 'true');
         }
       });
 
@@ -2080,9 +2198,11 @@
         if (i === currentSlide) {
           dot.classList.add('w-5', 'sm:w-6', 'bg-black', 'shadow-xs');
           dot.classList.remove('w-2', 'sm:w-2', 'bg-black/25');
+          dot.setAttribute('aria-current', 'true');
         } else {
           dot.classList.remove('w-5', 'sm:w-6', 'bg-black', 'shadow-xs');
           dot.classList.add('w-2', 'sm:w-2', 'bg-black/25');
+          dot.removeAttribute('aria-current');
         }
       });
     }
@@ -2090,12 +2210,15 @@
     function startAuto() {
       stopAuto();
       autoInterval = setInterval(() => {
-        if (!isPaused) showSlide(currentSlide + 1);
-      }, 5000);
+        if (!isPaused && !document.hidden) showSlide(currentSlide + 1);
+      }, 3000);
     }
 
     function stopAuto() {
-      if (autoInterval) clearInterval(autoInterval);
+      if (autoInterval) {
+        clearInterval(autoInterval);
+        autoInterval = null;
+      }
     }
 
     if (prevBtn) {
@@ -2122,11 +2245,13 @@
     heroSection.addEventListener('mouseenter', () => (isPaused = true));
     heroSection.addEventListener('mouseleave', () => (isPaused = false));
 
-    // Touch Swipe
+    // Smooth Touch Swipe (ignores vertical page scroll)
     heroSection.addEventListener(
       'touchstart',
       (e) => {
         touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isPaused = true;
       },
       { passive: true }
     );
@@ -2134,20 +2259,36 @@
     heroSection.addEventListener(
       'touchend',
       (e) => {
-        if (touchStartX === null) return;
+        isPaused = false;
+        if (touchStartX === null || touchStartY === null) return;
         const deltaX = e.changedTouches[0].clientX - touchStartX;
-        if (deltaX > 45) {
-          showSlide(currentSlide - 1);
-          startAuto();
-        } else if (deltaX < -45) {
-          showSlide(currentSlide + 1);
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX > 0) {
+            showSlide(currentSlide - 1);
+          } else {
+            showSlide(currentSlide + 1);
+          }
           startAuto();
         }
         touchStartX = null;
+        touchStartY = null;
       },
       { passive: true }
     );
 
+    heroSection.addEventListener(
+      'touchcancel',
+      () => {
+        isPaused = false;
+        touchStartX = null;
+        touchStartY = null;
+      },
+      { passive: true }
+    );
+
+    // Initialize first slide state cleanly before starting 3s autoplay
+    showSlide(0);
     startAuto();
   }
 
@@ -2584,37 +2725,71 @@
       });
     });
 
-    // Hover & Tap Video Playback with Sound for each card
+    // Hover-to-play / Pause-and-resume + Top-Right Play/Pause on ALL devices + Mobile Autoplay
+    const isDesktopHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth >= 1024;
+    const cardControllers = new Map();
+
+    function pauseOtherCards(activeCard) {
+      cardControllers.forEach((ctrl, otherCard) => {
+        if (otherCard !== activeCard) {
+          ctrl.pauseVideo();
+        }
+      });
+    }
+
     cards.forEach((card) => {
       const rawYtId = card.getAttribute('data-youtube-id');
       const cleanId = (typeof ReelModal !== 'undefined' && ReelModal.extractId)
         ? ReelModal.extractId(rawYtId)
         : (rawYtId ? rawYtId.trim() : '');
       const videoContainer = card.querySelector('[data-reel-video]');
-      const audioBtn = card.querySelector('[data-reel-audio-btn]');
+      const nativeVideo = videoContainer ? videoContainer.querySelector('video') : null;
+      const toggleBtn = card.querySelector('[data-reel-toggle-btn], [data-reel-audio-btn]');
       let hoverTimeout = null;
+      let revealTimeout = null;
+      let ytReady = false;
 
-      function stopOtherCards() {
-        cards.forEach((other) => {
-          if (other !== card && other.getAttribute('data-playing') === 'true') {
-            other.removeAttribute('data-playing');
-            other.removeAttribute('data-muted');
-            const otherVid = other.querySelector('[data-reel-video]');
-            if (otherVid) {
-              otherVid.classList.remove('opacity-100');
-              otherVid.classList.add('opacity-0', 'pointer-events-none');
-              otherVid.innerHTML = '';
-            }
-          }
-        });
+      function updateBtnState(isPlaying) {
+        if (!toggleBtn) return;
+        toggleBtn.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
+        toggleBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
       }
 
-      function startVideo() {
-        if (!cleanId || !videoContainer) return;
-        stopOtherCards();
-        card.setAttribute('data-playing', 'true');
-        card.removeAttribute('data-muted');
+      function revealVideoLayer(delayMs = 450) {
+        if (revealTimeout) clearTimeout(revealTimeout);
+        revealTimeout = setTimeout(() => {
+          if (card.getAttribute('data-playing') === 'true' && videoContainer) {
+            videoContainer.classList.remove('opacity-0', 'pointer-events-none');
+            videoContainer.classList.add('opacity-100');
+          }
+        }, delayMs);
+      }
 
+      function playVideo(startMuted = false) {
+        if (!videoContainer) return;
+        if (hoverTimeout) {
+          clearTimeout(hoverTimeout);
+          hoverTimeout = null;
+        }
+        pauseOtherCards(card);
+        card.setAttribute('data-playing', 'true');
+        updateBtnState(true);
+
+        if (nativeVideo) {
+          nativeVideo.muted = Boolean(startMuted);
+          nativeVideo.playsInline = true;
+          const p = nativeVideo.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              nativeVideo.muted = true;
+              nativeVideo.play().catch(() => {});
+            });
+          }
+          revealVideoLayer(0);
+          return;
+        }
+
+        if (!cleanId) return;
         let iframe = videoContainer.querySelector('iframe');
         if (!iframe) {
           iframe = document.createElement('iframe');
@@ -2623,113 +2798,159 @@
             'allow',
             'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
           );
-          iframe.setAttribute(
-            'title',
-            card.getAttribute('data-reel-title') || 'Wagmart Reel'
-          );
+          iframe.setAttribute('title', 'Wagmart Video');
 
           iframe.addEventListener('load', () => {
+            ytReady = true;
             if (card.getAttribute('data-playing') === 'true') {
-              videoContainer.classList.remove('opacity-0', 'pointer-events-none');
-              videoContainer.classList.add('opacity-100');
+              try {
+                if (startMuted) {
+                  iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), '*');
+                } else {
+                  iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
+                  iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
+                }
+                iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+              } catch (e) {}
+              // Wait until YouTube's startup overlay clears before revealing the video
+              revealVideoLayer(600);
+            } else {
+              try {
+                iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+              } catch (e) {}
             }
-            try {
-              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
-              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
-            } catch (e) {}
           });
 
+          // Omit playlist= param so YouTube NEVER renders center Prev/Next (|◀ ▶|) buttons
+          iframe.src =
+            'https://www.youtube-nocookie.com/embed/' +
+            cleanId +
+            '?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&fs=0&disablekb=1&enablejsapi=1';
           videoContainer.appendChild(iframe);
+        } else if (ytReady) {
+          // Resume from exact paused timestamp with sound, revealing after YouTube's resume fade clears
+          try {
+            if (!startMuted) {
+              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
+              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
+            }
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+          } catch (e) {}
+          revealVideoLayer(350);
         }
-
-        const targetSrc = 'https://www.youtube-nocookie.com/embed/' + cleanId + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + cleanId + '&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1';
-        if (iframe.src !== targetSrc) {
-          iframe.src = targetSrc;
-        }
-
-        videoContainer.classList.remove('opacity-0', 'pointer-events-none');
-        videoContainer.classList.add('opacity-100');
       }
 
-      function stopVideo() {
+      function pauseVideo() {
         if (hoverTimeout) {
           clearTimeout(hoverTimeout);
           hoverTimeout = null;
         }
+        if (revealTimeout) {
+          clearTimeout(revealTimeout);
+          revealTimeout = null;
+        }
         card.removeAttribute('data-playing');
-        card.removeAttribute('data-muted');
+        updateBtnState(false);
 
+        // Immediately hide video layer so YouTube's pause overlay never shows
         if (videoContainer) {
           videoContainer.classList.remove('opacity-100');
           videoContainer.classList.add('opacity-0', 'pointer-events-none');
-          const iframe = videoContainer.querySelector('iframe');
-          if (iframe) {
-            try {
-              iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), '*');
-            } catch (e) {}
-            iframe.src = 'about:blank';
-            iframe.remove();
-          }
+        }
+
+        if (nativeVideo) {
+          try {
+            nativeVideo.pause();
+          } catch (e) {}
+          return;
+        }
+
+        const iframe = videoContainer ? videoContainer.querySelector('iframe') : null;
+        if (iframe) {
+          // Pause in place — preserves current timestamp so re-hover resumes from here
+          try {
+            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+          } catch (e) {}
         }
       }
 
-      function toggleMute() {
-        const iframe = videoContainer ? videoContainer.querySelector('iframe') : null;
-        if (!iframe) return;
-        const isMuted = card.getAttribute('data-muted') === 'true';
-        try {
-          if (isMuted) {
-            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
-            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
-            card.removeAttribute('data-muted');
-          } else {
-            iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), '*');
-            card.setAttribute('data-muted', 'true');
-          }
-        } catch (e) {}
-      }
+      cardControllers.set(card, { playVideo, pauseVideo });
 
-      if (audioBtn) {
-        audioBtn.addEventListener('click', (e) => {
+      // Top-Right Play / Pause button (ALL devices — plays with sound)
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           if (card.getAttribute('data-playing') === 'true') {
-            toggleMute();
+            card.dataset.userPaused = 'true';
+            pauseVideo();
           } else {
-            startVideo();
+            delete card.dataset.userPaused;
+            playVideo(false);
           }
         });
       }
 
+      // Desktop Hover -> Play with sound & show bottom product pill; Leave -> Pause (preserving position); Re-hover -> Resume
       card.addEventListener('mouseenter', () => {
-        if (window.matchMedia('(hover: hover)').matches) {
-          hoverTimeout = setTimeout(startVideo, 160);
+        if (isDesktopHover()) {
+          delete card.dataset.userPaused;
+          hoverTimeout = setTimeout(() => playVideo(false), 100);
         }
       });
 
       card.addEventListener('mouseleave', () => {
-        if (window.matchMedia('(hover: hover)').matches) {
-          stopVideo();
+        if (isDesktopHover()) {
+          pauseVideo();
         }
       });
 
+      // Click on card (outside product pill / quick-add / toggle button) toggles Play / Pause with sound
       card.addEventListener('click', (e) => {
-        if (e.target.closest('[data-reel-quick-add]') || e.target.closest('[data-reel-audio-btn]')) return;
-        if (e.target.closest('[data-product-link]') || e.target.closest('[data-product-pill]')) {
+        if (e.target.closest('[data-reel-toggle-btn], [data-reel-audio-btn], [data-reel-quick-add]')) return;
+        if (e.target.closest('[data-product-link], [data-product-pill]')) {
           const url = card.getAttribute('data-product-url');
           if (url && url !== '#shop' && url !== '#') {
             window.location.href = url;
           }
           return;
         }
+        e.preventDefault();
         if (card.getAttribute('data-playing') === 'true') {
-          stopVideo();
+          card.dataset.userPaused = 'true';
+          pauseVideo();
         } else {
-          startVideo();
+          delete card.dataset.userPaused;
+          playVideo(false);
         }
       });
     });
+
+    // Mobile & Touch Autoplay: auto-play visible card (muted per browser autoplay rules, sound on tap)
+    if ('IntersectionObserver' in window && cards.length) {
+      const mobileAutoObserver = new IntersectionObserver(
+        (entries) => {
+          if (isDesktopHover()) return;
+          entries.forEach((entry) => {
+            const card = entry.target;
+            const ctrl = cardControllers.get(card);
+            if (!ctrl) return;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+              if (card.dataset.userPaused !== 'true') {
+                ctrl.playVideo(true);
+              }
+            } else {
+              delete card.dataset.userPaused;
+              if (card.getAttribute('data-playing') === 'true') {
+                ctrl.pauseVideo();
+              }
+            }
+          });
+        },
+        { threshold: [0.2, 0.6] }
+      );
+      cards.forEach((card) => mobileAutoObserver.observe(card));
+    }
   }
 
   // =========================================================================
@@ -2830,18 +3051,67 @@
 
       // 5-6. Search open/close is handled by assets/header.js
 
-      // 7. Toggle Wishlist Button on Product Card
-      const wishBtn = e.target.closest('[data-wishlist-btn]');
+      // 7. Toggle Wishlist Button on Product Card or Product Details Page (PDP)
+      const wishBtn = e.target.closest('[data-wishlist-btn], [data-wishlist-toggle]');
       if (wishBtn) {
         e.stopPropagation();
         e.preventDefault();
         const card = wishBtn.closest('[data-product-card]');
         if (card) {
-          const id = card.getAttribute('data-product-id');
-          const name = card.getAttribute('data-product-name');
-          const price = card.getAttribute('data-product-price');
-          const image = card.getAttribute('data-product-image');
-          Wishlist.toggle({ id, name, price, priceDisplay: price, image });
+          const id =
+            card.getAttribute('data-product-id') ||
+            wishBtn.getAttribute('data-product-id') ||
+            wishBtn.getAttribute('data-wishlist-toggle');
+          const name =
+            card.getAttribute('data-product-name') ||
+            card.getAttribute('data-title') ||
+            card.querySelector('.wm-card__title')?.textContent?.trim() ||
+            '';
+          const priceRaw =
+            card.getAttribute('data-product-price') ||
+            card.getAttribute('data-price') ||
+            card.querySelector('[data-price-val]')?.textContent?.trim() ||
+            '';
+          const price = priceRaw
+            ? String(priceRaw).startsWith('₹')
+              ? String(priceRaw)
+              : '₹' + String(priceRaw).replace(/[^\d.,]/g, '')
+            : '';
+          const image =
+            card.getAttribute('data-product-image') ||
+            card.getAttribute('data-image') ||
+            card.querySelector('img')?.src ||
+            '';
+          const url =
+            card.getAttribute('data-product-url') ||
+            card.getAttribute('data-url') ||
+            card.querySelector('a[href]')?.getAttribute('href') ||
+            '';
+          Wishlist.toggle({ id, name, price, priceDisplay: price, image, url });
+        } else if (wishBtn.hasAttribute('data-pdp-wishlist')) {
+          const pdpRoot = wishBtn.closest('product-page') || document;
+          const id =
+            wishBtn.getAttribute('data-product-id') ||
+            pdpRoot.querySelector('[data-variant-id-input]')?.value ||
+            pdpRoot.getAttribute?.('data-product-id') ||
+            'pet-grooming-glove';
+          const name =
+            wishBtn.getAttribute('data-product-name') ||
+            pdpRoot.querySelector('.wm-buy-box__title')?.textContent?.trim() ||
+            'Wagmart Product';
+          const price =
+            wishBtn.getAttribute('data-product-price') ||
+            pdpRoot.querySelector('[data-price-current]')?.textContent?.trim() ||
+            '';
+          const image =
+            wishBtn.getAttribute('data-product-image') ||
+            pdpRoot.querySelector('.wm-gallery__img')?.src ||
+            '';
+          const url =
+            wishBtn.getAttribute('data-product-url') ||
+            pdpRoot.getAttribute?.('data-product-url') ||
+            window.location.pathname;
+          Wishlist.toggle({ id: String(id), name, price, priceDisplay: price, image, url });
         }
         return;
       }
@@ -2887,10 +3157,10 @@
             card.getAttribute('data-compare-price') ||
             '';
           const compare_at_price =
-            parseInt(String(compareRaw).replace(/[^0-9]/g, ''), 10) * 100 || Math.round(price * 1.25);
+            parseInt(String(compareRaw).replace(/[^0-9]/g, ''), 10) * 100 || 0;
           const vendor = card.getAttribute('data-product-vendor') || 'Wagmart';
           const image = card.getAttribute('data-product-image') || card.getAttribute('data-image') || '';
-          const url = card.getAttribute('data-product-url') || card.getAttribute('data-url') || '/products/pet-grooming-glove';
+          const url = card.getAttribute('data-product-url') || card.getAttribute('data-url') || '/collections/all';
 
           // Immediately switch button to stepper with default quantity 1 on ONLY this card
           const stepper = card.querySelector('[data-card-stepper]');
@@ -3019,13 +3289,32 @@
         return;
       }
 
+      // 13b. Wishlist Clear All
+      if (e.target.closest('[data-wishlist-clear]')) {
+        e.preventDefault();
+        Wishlist.clear();
+        return;
+      }
+
       // 14. Wishlist Move to Cart
       const wishAddCartBtn = e.target.closest('[data-wishlist-add-cart]');
       if (wishAddCartBtn) {
         e.preventDefault();
         const id = wishAddCartBtn.getAttribute('data-wishlist-add-cart');
-        Cart.add(id, 1);
+        const prod = WagmartState.wishlist.find((p) => String(p.id) === String(id));
+        const priceDigits = prod ? parseInt(String(prod.priceDisplay || prod.price || '0').replace(/[^\d]/g, ''), 10) || 0 : 0;
+        const meta = prod
+          ? {
+              name: prod.name,
+              title: prod.name,
+              price: priceDigits > 0 ? priceDigits * 100 : 0,
+              image: prod.image || '',
+              url: prod.url || '/collections/all',
+            }
+          : {};
         Wishlist.remove(id);
+        Wishlist.close();
+        Cart.add(id, 1, true, meta);
         return;
       }
 
@@ -3174,7 +3463,7 @@
         const destUrl =
           (QuickView.currentProduct && QuickView.currentProduct.url) ||
           qvNavLink.getAttribute('href') ||
-          '/products/pet-grooming-glove';
+          '/collections/all';
         window.location.href = destUrl;
         return;
       }
@@ -3271,6 +3560,7 @@
   // Shared with assets/header.js and assets/cart.js
   window.WagmartState = WagmartState;
   window.WagmartCart = Cart;
+  window.WagmartWishlist = Wishlist;
   window.WagmartFormatMoney = formatMoney;
   window.WagmartEscapeHtml = escapeHtml;
   window.WagmartQuickView = QuickView;

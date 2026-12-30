@@ -75,15 +75,18 @@
         {%- for item in cart.items -%}
           {%- liquid
             assign unit_price_inr = item.final_price | divided_by: 100.0 | round
+            assign unit_comp_inr = 0
             if item.variant.compare_at_price > item.final_price
               assign unit_comp_inr = item.variant.compare_at_price | divided_by: 100.0 | round
             elsif item.original_price > item.final_price
               assign unit_comp_inr = item.original_price | divided_by: 100.0 | round
-            else
-              assign unit_comp_inr = unit_price_inr | times: 125 | divided_by: 100.0 | round
             endif
             assign line_price_inr = unit_price_inr | times: item.quantity
-            assign line_comp_inr = unit_comp_inr | times: item.quantity
+            if unit_comp_inr > unit_price_inr
+              assign line_comp_inr = unit_comp_inr | times: item.quantity
+            else
+              assign line_comp_inr = line_price_inr
+            endif
             assign cart_total_price_inr = cart_total_price_inr | plus: line_price_inr
             assign cart_total_comp_inr = cart_total_comp_inr | plus: line_comp_inr
             if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
@@ -105,7 +108,7 @@
             <!-- Right: Title + Bottom Controls Row -->
             <div class="wm-line__details">
               <div class="wm-line__top">
-                <a class="wm-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                <a class="wm-line__title" href="{{ item.url }}">{{ item.product.title | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip | escape }}</a>
                 {%- unless item.product.has_only_default_variant -%}
                   <p class="wm-line__variant">{{ item.variant.title | escape }}</p>
                 {%- endunless -%}
@@ -137,7 +140,9 @@
                 <div class="wm-line__right-group">
                   <div class="wm-line__price-group">
                     <span class="wm-line__price">₹{{ line_price_inr }}</span>
-                    <s class="wm-line__compare-price">₹{{ line_comp_inr }}</s>
+                    {%- if line_comp_inr > line_price_inr -%}
+                      <s class="wm-line__compare-price">₹{{ line_comp_inr }}</s>
+                    {%- endif -%}
                   </div>
 
                   <button type="button" class="wm-line__remove-btn" data-cart-remove="{{ item.key }}" aria-label="Remove {{ item.product.title | escape }}">
@@ -179,7 +184,7 @@
         <div id="cart-drawer-upsell" class="wm-cart-upsell{% if cart.item_count == 0 %} hidden{% endif %}" data-cart-upsell>
           <p class="wm-cart-upsell__heading">CUSTOMERS ALSO BOUGHT</p>
           <div class="wm-cart-upsell__track" role="list" aria-label="Customers also bought">
-            {%- for rel_prod in upsell_pool limit: 8 -%}
+            {%- for rel_prod in upsell_pool limit: 4 -%}
               {%- assign rel_var = rel_prod.selected_or_first_available_variant -%}
               {%- if rel_var.available -%}
                 {%- if rel_prod.featured_image != blank -%}
@@ -207,17 +212,19 @@
 
                   {%- liquid
                     assign rel_price_inr = rel_var.price | divided_by: 100.0 | round
+                    assign rel_comp_inr = 0
                     if rel_var.compare_at_price > rel_var.price
                       assign rel_comp_inr = rel_var.compare_at_price | divided_by: 100.0 | round
-                    else
-                      assign rel_comp_inr = rel_price_inr | times: 125 | divided_by: 100.0 | round
                     endif
                   -%}
+                  {%- assign rel_short_title = rel_prod.title | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip -%}
                   <div class="wm-cart-upsell__info">
-                    <a class="wm-cart-upsell__title" href="{{ rel_prod.url }}">{{ rel_prod.title | escape }}</a>
+                    <a class="wm-cart-upsell__title" href="{{ rel_prod.url }}">{{ rel_short_title | escape }}</a>
                     <div class="wm-cart-upsell__price-row">
                       <span class="wm-cart-upsell__price">₹{{ rel_price_inr }}</span>
-                      <s class="wm-cart-upsell__compare">₹{{ rel_comp_inr }}</s>
+                      {%- if rel_comp_inr > rel_price_inr -%}
+                        <s class="wm-cart-upsell__compare">₹{{ rel_comp_inr }}</s>
+                      {%- endif -%}
                     </div>
                   </div>
 
@@ -251,7 +258,9 @@
         <span class="wm-cart__subtotal-label">Subtotal</span>
         <span class="wm-cart__subtotal-val" id="cart-drawer-subtotal">
           <span class="wm-cart__subtotal-price">₹{{ cart_total_price_inr }}</span>
-          <s class="wm-cart__subtotal-compare">₹{{ cart_total_comp_inr }}</s>
+          {%- if cart_total_comp_inr > cart_total_price_inr -%}
+            <s class="wm-cart__subtotal-compare">₹{{ cart_total_comp_inr }}</s>
+          {%- endif -%}
         </span>
       </div>
 

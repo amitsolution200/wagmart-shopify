@@ -192,7 +192,7 @@
     width: 100%;
     height: 100%;
     max-height: none;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
     border-radius: inherit;
     display: block;
@@ -320,7 +320,7 @@
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
     object-position: center !important;
     border-radius: inherit !important;
     border: none !important;
@@ -957,7 +957,7 @@
       width: 100% !important;
       height: 100% !important;
       max-height: none !important;
-      object-fit: cover !important;
+      object-fit: contain !important;
       object-position: center !important;
       border-radius: inherit !important;
       display: block !important;
@@ -1191,7 +1191,7 @@
       height: 100% !important;
       padding: 0 !important;
       margin: 0 auto !important;
-      object-fit: cover !important;
+      object-fit: contain !important;
       border-radius: 12px !important;
     }
 
@@ -1282,10 +1282,10 @@
       <div class="wm-plp-modal__media">
         <div class="wm-plp-modal__gallery-main">
           <div class="wm-plp-modal__stage" data-qv-stage>
-            <a href="/products/pet-grooming-glove" class="wm-plp-modal__img-link" data-qv-image-link data-qv-link tabindex="-1">
+            <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" class="wm-plp-modal__img-link" data-qv-image-link data-qv-link tabindex="-1">
               <img
                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                alt="Product preview"
+                alt=""
                 class="wm-plp-modal__img"
                 width="420"
                 height="420"
@@ -1330,17 +1330,15 @@
 
       {%- comment -%} Right Column: Product Information (Exact Reference Order) {%- endcomment -%}
       <div class="wm-plp-modal__info">
-        <p class="wm-plp-modal__category" data-qv-category>Grooming</p>
+        <p class="wm-plp-modal__category" data-qv-category hidden></p>
 
         <h2 id="wm-qv-title" class="wm-plp-modal__title">
-          <a href="/products/pet-grooming-glove" class="wm-plp-modal__title-link" data-qv-title data-qv-title-link data-qv-link>
-            Pet Grooming Glove
-          </a>
+          <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" class="wm-plp-modal__title-link" data-qv-title data-qv-title-link data-qv-link></a>
         </h2>
 
         <div class="wm-plp-modal__meta">
-          <span class="wm-plp-modal__sku" data-qv-sku-wrap>
-            SKU: <span data-qv-sku>PGG-001</span>
+          <span class="wm-plp-modal__sku" data-qv-sku-wrap hidden>
+            SKU: <span data-qv-sku></span>
           </span>
 
           <div class="wm-plp-modal__rating" data-qv-rating-wrap hidden>
@@ -1355,8 +1353,8 @@
         </div>
 
         <div class="wm-plp-modal__price-row" data-qv-price-row>
-          <span class="wm-plp-modal__price" data-qv-price>₹330</span>
-          <s class="wm-plp-modal__compare" data-qv-compare>₹413</s>
+          <span class="wm-plp-modal__price" data-qv-price></span>
+          <s class="wm-plp-modal__compare" data-qv-compare hidden></s>
           <span class="wm-plp-modal__badge" data-qv-badge hidden></span>
         </div>
 
@@ -1367,12 +1365,12 @@
           data-qv-card-proxy="true"
           data-qv-product-proxy
           data-product-card
-          data-product-id="47698787172524"
-          data-product-name="Pet Grooming Glove"
-          data-product-price="₹330"
+          data-product-id=""
+          data-product-name=""
+          data-product-price=""
           data-product-compare-price=""
-          data-product-image="{{ 'catalog-bath-massage-brush.webp' | asset_url }}"
-          data-product-url="/products/pet-grooming-glove"
+          data-product-image=""
+          data-product-url=""
         >
           <input type="hidden" data-qv-qty-input value="1">
 
@@ -1429,11 +1427,9 @@
           <p class="wm-plp-modal__feedback" data-qv-feedback role="status" aria-live="polite" hidden></p>
         </div>
 
-        <p class="wm-plp-modal__desc" data-qv-desc>
-          Gentle silicone grooming glove that removes loose fur and massages your pet during brushing or bath time.
-        </p>
+        <p class="wm-plp-modal__desc" data-qv-desc></p>
 
-        <a href="/products/pet-grooming-glove" class="wm-plp-modal__full-link" data-qv-full-link data-qv-link>
+        <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" class="wm-plp-modal__full-link" data-qv-full-link data-qv-link>
           View full details
         </a>
       </div>
@@ -1441,7 +1437,7 @@
   </div>
 
   {%- comment -%} Global Variant & Product Stock Map for Quick View & Cart Stepper Stock Limits {%- endcomment -%}
-  <script type="application/json" id="cart-drawer-stock-map">
+  <script type="application/json" id="wm-global-stock-map">
     {
       {%- assign qv_first_entry = true -%}
       {%- for qv_prod in collections['all'].products limit: 250 -%}

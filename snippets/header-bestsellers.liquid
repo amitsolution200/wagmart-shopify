@@ -159,7 +159,7 @@
                 {% render 'wm-icon', name: 'eye', class: 'wm-icon wm-icon--sm', stroke: 1.75 %}
               </button>
               <div class="wm-card__body">
-                <a class="wm-card__title wm-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+                <a class="wm-card__title wm-card__link" href="{{ product.url }}">{{ product.title | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip | escape }}</a>
                 <p class="wm-card__price">
                   {%- if on_sale -%}
                     <span class="wm-sr-only">Sale price</span>

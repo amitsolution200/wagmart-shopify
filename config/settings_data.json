@@ -13,17 +13,17 @@
     "color_background": "#FFFFFF",
     "color_text": "#1F2937",
     "color_accent": "#FF5376",
-    "social_facebook_link": "https://facebook.com",
-    "social_instagram_link": "https://instagram.com",
-    "social_twitter_link": "https://twitter.com",
-    "social_youtube_link": "https://youtube.com",
+    "social_facebook_link": "",
+    "social_instagram_link": "",
+    "social_twitter_link": "",
+    "social_youtube_link": "",
     "sections": {
       "header": {
         "type": "header",
         "settings": {
           "shop_menu": "",
           "bestsellers_collection": "",
-          "bestsellers_limit": 10,
+          "bestsellers_limit": 4,
           "show_catalog_preview": true,
           "about_url": "",
           "blog_url": "",
@@ -45,7 +45,7 @@
           "cta_btn_secondary_link": "",
           "about_text": "Everything your furry friends need, from everyday essentials to thoughtful pet-care products. Making life happier for pets and easier for pet parents.",
           "phone": "+91 77779 85896",
-          "email": "support@wagmart.com",
+          "email": "support@wag-mart.com",
           "address": "Shop No. 312, 3rd Floor, Shivalik Complex, Opposite Heny Heights, Near Dabholi Gam BRTS Bus Stop, Dabholi Gam Road, Katargam, Surat, Gujarat, 395004"
         }
       }

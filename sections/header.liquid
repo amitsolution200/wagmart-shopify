@@ -98,6 +98,8 @@
         <nav class="wm-nav" aria-label="Main">
           <ul class="wm-nav__list">
             {%- if nav_links.size > 0 -%}
+              {%- assign wm_coll_trigger_used = false -%}
+              {%- assign wm_best_trigger_used = false -%}
               {%- for link in nav_links -%}
                 {%- assign link_handle = link.title | downcase -%}
                 {%- if link_handle == 'shop' or link_handle contains 'product' or link_handle contains 'collection' or link_handle contains 'catalog' -%}
@@ -105,7 +107,7 @@
                     <button
                       type="button"
                       class="wm-nav__link"
-                      id="WmTriggerCollections"
+                      {% unless wm_coll_trigger_used %}id="WmTriggerCollections"{% assign wm_coll_trigger_used = true %}{% endunless %}
                       data-panel-trigger="collections"
                       aria-expanded="false"
                       aria-controls="WmPanelCollections"
@@ -118,7 +120,7 @@
                     <button
                       type="button"
                       class="wm-nav__link"
-                      id="WmTriggerBest"
+                      {% unless wm_best_trigger_used %}id="WmTriggerBest"{% assign wm_best_trigger_used = true %}{% endunless %}
                       data-panel-trigger="bestsellers"
                       aria-expanded="false"
                       aria-controls="WmPanelBest"
@@ -314,6 +316,19 @@
             </div>
           </div>
         {%- endif -%}
+
+        <button
+          type="button"
+          class="wm-icon-btn"
+          data-open-wishlist
+          aria-controls="wishlist-modal"
+          aria-expanded="false"
+          aria-haspopup="dialog"
+          aria-label="Open wishlist"
+        >
+          {% render 'icon', name: 'heart', size: 20, class: 'wm-icon' %}
+          <span class="wm-badge hidden" data-wishlist-count aria-hidden="true">0</span>
+        </button>
 
         <button
           type="button"

@@ -181,9 +181,9 @@
 }
 
 .wm-plp-subnav__track {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   gap: 20px;
   padding: 6px 0 10px;
 }
@@ -197,12 +197,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  flex: 0 1 156px;
+  min-width: 120px;
   background: none;
   border: none;
   padding: 8px 6px 14px 6px;
   border-radius: 9999px;
   cursor: pointer;
-  width: 100%;
+  width: 156px;
   color: #111111;
   font-family: inherit;
   text-decoration: none;
@@ -271,7 +273,7 @@
   background-color: #F2EFE9;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1023px) {
   .wm-plp-subnav {
     margin-left: -28px;
     margin-right: -28px;
@@ -847,8 +849,12 @@
   border-radius: 12px;
   padding: 18px 18px 20px;
   box-shadow: none;
-  position: relative;
-  top: auto;
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .wm-plp-sidebar__head {
@@ -1969,7 +1975,7 @@
   width: 100%;
   height: 100%;
   max-height: none;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   border-radius: inherit;
   display: block;
@@ -2023,7 +2029,7 @@
   width: 100%;
   height: 100%;
   max-height: none;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   border-radius: inherit;
   display: block;
@@ -2539,19 +2545,22 @@
 
   .wm-plp-workspace[data-sidebar="open"] .wm-plp-sidebar {
     display: block !important;
-    position: relative !important;
-    top: auto !important;
+    position: sticky !important;
+    top: 88px !important;
+    align-self: start !important;
     left: auto !important;
     bottom: auto !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
+    max-height: calc(100vh - 104px) !important;
     transform: none !important;
     box-shadow: var(--wm-plp-shadow) !important;
     border-radius: var(--wm-plp-radius-card) !important;
     padding: 16px !important;
     z-index: 20 !important;
-    overflow-y: visible !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
   }
 
   .wm-plp-workspace[data-sidebar="open"]:not([data-layout="list"]) .wm-plp-grid {
@@ -2649,7 +2658,7 @@
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
     object-position: center !important;
     border-radius: inherit !important;
     display: block !important;
@@ -2766,7 +2775,7 @@
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
     object-position: center !important;
     border-radius: inherit !important;
     display: block !important;
@@ -3682,8 +3691,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 28px 0 16px;
-  border-top: 1px solid var(--wm-plp-border);
+  padding: 20px 0 16px;
   text-align: center;
 }
 

@@ -262,6 +262,17 @@
 
       if (idInput) idInput.value = variant.id;
 
+      // Sync PDP wishlist button with active variant ID and price
+      const pdpWishBtn = this.querySelector('[data-pdp-wishlist]');
+      if (pdpWishBtn) {
+        pdpWishBtn.setAttribute('data-product-id', String(variant.id));
+        const vPriceInr = Math.round((Number(variant.price) || 0) / 100);
+        pdpWishBtn.setAttribute('data-product-price', '₹' + vPriceInr.toLocaleString('en-IN'));
+        if (window.WagmartWishlist && typeof window.WagmartWishlist.render === 'function') {
+          window.WagmartWishlist.render();
+        }
+      }
+
       // Update URL with ?variant=
       if (this.dataset.updateUrl === 'true' && window.history.replaceState) {
         const url = new URL(window.location.href);
@@ -277,18 +288,23 @@
         if (mediaIdx > -1) this.goToSlide(mediaIdx);
       }
 
-      // Update price elements (matching product card format: ₹449 ₹561)
+      // Update price elements (single source of truth: show compare price only if > selling price)
       const priceInr = Math.round((Number(variant.price) || 0) / 100);
       const compInr =
         variant.compare_at_price && variant.compare_at_price > variant.price
           ? Math.round(Number(variant.compare_at_price) / 100)
-          : Math.round(priceInr * 1.25);
+          : 0;
       this.querySelectorAll('[data-price-current]').forEach((el) => {
         el.textContent = '₹' + priceInr.toLocaleString('en-IN');
       });
       this.querySelectorAll('[data-price-compare]').forEach((el) => {
-        el.textContent = '₹' + compInr.toLocaleString('en-IN');
-        el.hidden = false;
+        if (compInr > priceInr) {
+          el.textContent = '₹' + compInr.toLocaleString('en-IN');
+          el.hidden = false;
+        } else {
+          el.textContent = '';
+          el.hidden = true;
+        }
       });
 
       // Update SKU elements across buy box and specifications tab (Shopify Admin SKU only)
@@ -391,8 +407,8 @@
           items[idx].final_line_price = unitPrice * targetQty;
         }
       } else if (targetQty > 0) {
-        const unitPrice = Number(meta.price) || 33000;
-        const compPrice = Number(meta.compare_at_price) || Math.round(unitPrice * 1.25);
+        const unitPrice = Number(meta.price) || 0;
+        const compPrice = Number(meta.compare_at_price) > unitPrice ? Number(meta.compare_at_price) : 0;
         items.push({
           _wm_v2: true,
           id: Number(key) || key,
@@ -958,29 +974,58 @@
     initWishlist() {
       const btn = this.querySelector('[data-pdp-wishlist]');
       if (!btn) return;
-      const prodId = String(btn.dataset.productId || this.dataset.productId || 'pet-grooming-glove');
+
+      // When global theme.js Wishlist controller is loaded, it owns click handling,
+      // header badge sync, and drawer updates — just trigger an initial sync.
+      if (window.WagmartWishlist && typeof window.WagmartWishlist.render === 'function') {
+        window.WagmartWishlist.render();
+        return;
+      }
+
+      // Standalone fallback when theme.js is not present
+      const getProdId = () =>
+        String(btn.getAttribute('data-product-id') || this.dataset.productId || 'pet-grooming-glove');
 
       const syncState = () => {
         try {
+          const prodId = getProdId();
           const list = JSON.parse(localStorage.getItem('wagmart_wishlist') || '[]');
           const active = list.some((item) => String(item.id) === prodId);
           btn.classList.toggle('is-active', active);
+          btn.classList.toggle('is-wishlisted', active);
           btn.setAttribute('aria-pressed', String(active));
         } catch (e) {}
       };
 
       syncState();
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        if (window.WagmartWishlist) return;
+        e.preventDefault();
+        e.stopPropagation();
         try {
+          const prodId = getProdId();
           const list = JSON.parse(localStorage.getItem('wagmart_wishlist') || '[]');
           const idx = list.findIndex((item) => String(item.id) === prodId);
           if (idx > -1) {
             list.splice(idx, 1);
           } else {
+            const price =
+              btn.getAttribute('data-product-price') ||
+              this.querySelector('[data-price-current]')?.textContent?.trim() ||
+              '';
             list.push({
               id: prodId,
-              name: this.querySelector('.wm-buy-box__title')?.textContent?.trim() || 'Pet Grooming Glove',
-              image: this.querySelector('.wm-gallery__img')?.src || '',
+              name:
+                btn.getAttribute('data-product-name') ||
+                this.querySelector('.wm-buy-box__title')?.textContent?.trim() ||
+                'Wagmart Product',
+              price,
+              priceDisplay: price,
+              image:
+                btn.getAttribute('data-product-image') ||
+                this.querySelector('.wm-gallery__img')?.src ||
+                '',
+              url: btn.getAttribute('data-product-url') || window.location.pathname,
             });
           }
           localStorage.setItem('wagmart_wishlist', JSON.stringify(list));

@@ -13,7 +13,7 @@
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant | default: product.variants.first
   assign product_form_id = 'product-form-' | append: section.id
-  assign prod_title = product.title
+  assign prod_title = product.title | replace: 'WagMart WagMart ', 'WagMart ' | split: ' – ' | first | split: ' — ' | first | split: ' | ' | first | strip
   assign is_available = current_variant.available | default: true
   if current_variant != blank and current_variant.available == false
     assign is_available = false
@@ -295,16 +295,29 @@
               </div>
 
               {%- comment -%} Top-Right Wishlist Heart Button {%- endcomment -%}
+              {%- liquid
+                assign pdp_wishlist_price_num = current_variant.price | default: product.price | divided_by: 100.0 | round
+                assign pdp_wishlist_price = '₹' | append: pdp_wishlist_price_num
+                if product.featured_media != blank
+                  assign pdp_wishlist_image = product.featured_media | image_url: width: 800
+                else
+                  assign pdp_wishlist_image = fallback_glove_img
+                endif
+              -%}
               <button
                 type="button"
                 class="wm-gallery__wishlist-btn"
                 data-pdp-wishlist
                 data-wishlist-btn
                 data-product-id="{{ current_variant.id | default: product.id }}"
+                data-product-name="{{ prod_title | escape }}"
+                data-product-price="{{ pdp_wishlist_price }}"
+                data-product-image="{{ pdp_wishlist_image }}"
+                data-product-url="{{ product.url }}"
                 aria-label="{{ 'products.wishlist.add' | t }}"
                 aria-pressed="false"
               >
-                {% render 'icon', name: 'heart', size: 17, filled: true %}
+                {% render 'icon', name: 'heart', size: 17, filled: false %}
               </button>
 
               {%- comment -%} Lightbox Expand Trigger {%- endcomment -%}
@@ -652,9 +665,6 @@
                     </div>
 
                     <div class="wm-cross-sell__list" role="list">
-                      {%- liquid
-                        assign cs_pools = ''
-                      -%}
                       {%- if cs_complementary != blank -%}
                         {%- for cs_prod in cs_complementary -%}
                           {%- assign cs_token = cs_prod.id | append: ',' -%}
@@ -665,10 +675,9 @@
                                 assign cs_img = cs_prod.featured_image | image_url: width: 240 | default: fallback_glove_img
                                 assign cs_p_raw = cs_var.price | default: cs_prod.price | default: 29900
                                 assign cs_p_inr = cs_p_raw | divided_by: 100.0 | round
+                                assign cs_c_inr = 0
                                 if cs_var.compare_at_price > cs_p_raw
                                   assign cs_c_inr = cs_var.compare_at_price | divided_by: 100.0 | round
-                                else
-                                  assign cs_c_inr = cs_p_inr | times: 125 | divided_by: 100.0 | round
                                 endif
                                 assign cs_inv_qty = cs_var.inventory_quantity | default: 0
                                 assign cs_inv_mgmt = cs_var.inventory_management
@@ -720,7 +729,9 @@
                                   <a href="{{ cs_prod.url }}" class="wm-cross-sell__title">{{ cs_prod.title }}</a>
                                   <div class="wm-cross-sell__price-row">
                                     <span class="wm-cross-sell__price">₹{{ cs_p_inr }}</span>
-                                    <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- if cs_c_inr > cs_p_inr -%}
+                                      <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- endif -%}
                                     {%- if cs_stock_text != blank -%}
                                       <span class="wm-cross-sell__stock{% unless cs_is_avail %} is-out{% endunless %}">{{ cs_stock_text }}</span>
                                     {%- endif -%}
@@ -767,10 +778,9 @@
                                 assign cs_img = cs_prod.featured_image | image_url: width: 240 | default: fallback_glove_img
                                 assign cs_p_raw = cs_var.price | default: cs_prod.price | default: 29900
                                 assign cs_p_inr = cs_p_raw | divided_by: 100.0 | round
+                                assign cs_c_inr = 0
                                 if cs_var.compare_at_price > cs_p_raw
                                   assign cs_c_inr = cs_var.compare_at_price | divided_by: 100.0 | round
-                                else
-                                  assign cs_c_inr = cs_p_inr | times: 125 | divided_by: 100.0 | round
                                 endif
                                 assign cs_inv_qty = cs_var.inventory_quantity | default: 0
                                 assign cs_inv_mgmt = cs_var.inventory_management
@@ -822,7 +832,9 @@
                                   <a href="{{ cs_prod.url }}" class="wm-cross-sell__title">{{ cs_prod.title }}</a>
                                   <div class="wm-cross-sell__price-row">
                                     <span class="wm-cross-sell__price">₹{{ cs_p_inr }}</span>
-                                    <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- if cs_c_inr > cs_p_inr -%}
+                                      <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- endif -%}
                                     {%- if cs_stock_text != blank -%}
                                       <span class="wm-cross-sell__stock{% unless cs_is_avail %} is-out{% endunless %}">{{ cs_stock_text }}</span>
                                     {%- endif -%}
@@ -869,10 +881,9 @@
                                 assign cs_img = cs_prod.featured_image | image_url: width: 240 | default: fallback_glove_img
                                 assign cs_p_raw = cs_var.price | default: cs_prod.price | default: 29900
                                 assign cs_p_inr = cs_p_raw | divided_by: 100.0 | round
+                                assign cs_c_inr = 0
                                 if cs_var.compare_at_price > cs_p_raw
                                   assign cs_c_inr = cs_var.compare_at_price | divided_by: 100.0 | round
-                                else
-                                  assign cs_c_inr = cs_p_inr | times: 125 | divided_by: 100.0 | round
                                 endif
                                 assign cs_inv_qty = cs_var.inventory_quantity | default: 0
                                 assign cs_inv_mgmt = cs_var.inventory_management
@@ -924,7 +935,9 @@
                                   <a href="{{ cs_prod.url }}" class="wm-cross-sell__title">{{ cs_prod.title }}</a>
                                   <div class="wm-cross-sell__price-row">
                                     <span class="wm-cross-sell__price">₹{{ cs_p_inr }}</span>
-                                    <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- if cs_c_inr > cs_p_inr -%}
+                                      <s class="wm-cross-sell__compare">₹{{ cs_c_inr }}</s>
+                                    {%- endif -%}
                                     {%- if cs_stock_text != blank -%}
                                       <span class="wm-cross-sell__stock{% unless cs_is_avail %} is-out{% endunless %}">{{ cs_stock_text }}</span>
                                     {%- endif -%}
@@ -973,6 +986,21 @@
                   </div>
 
                 {%- when 'shipping_info' -%}
+                  {%- liquid
+                    assign pdp_ship_threshold = settings.free_shipping_threshold | default: 1000 | plus: 0
+                    assign is_grooming_product = false
+                    assign p_type_down = product.type | downcase
+                    if p_type_down contains 'groom'
+                      assign is_grooming_product = true
+                    else
+                      for p_col in product.collections
+                        if p_col.handle contains 'groom'
+                          assign is_grooming_product = true
+                          break
+                        endif
+                      endfor
+                    endif
+                  -%}
                   <div class="wm-shipping-info" {{ block.shopify_attributes }} data-shipping-info>
                     <h2 class="wm-shipping-info__heading">
                       {% render 'icon', name: 'truck', size: 18, class: 'wm-shipping-info__heading-icon' %}
@@ -981,11 +1009,17 @@
                     <div class="wm-shipping-info__grid">
                       <div class="wm-shipping-info__row">
                         <span class="wm-shipping-info__label">Dispatch &amp; Delivery</span>
-                        <span class="wm-shipping-info__value">{{ block.settings.delivery_time | default: 'Dispatched within 24 hours · Delivered in 3–5 business days across India' }}</span>
+                        <span class="wm-shipping-info__value">{{ block.settings.delivery_time | default: 'Dispatched within 24 hours · Delivered in 3–7 business days across India' }}</span>
                       </div>
                       <div class="wm-shipping-info__row">
                         <span class="wm-shipping-info__label">Shipping Charges</span>
-                        <span class="wm-shipping-info__value">{{ block.settings.shipping_cost | default: 'Free Express Shipping on all orders' }}</span>
+                        <span class="wm-shipping-info__value">
+                          {%- if block.settings.shipping_cost != blank -%}
+                            {{ block.settings.shipping_cost }}
+                          {%- else -%}
+                            Free shipping on orders above &#8377;{{ pdp_ship_threshold }}
+                          {%- endif -%}
+                        </span>
                       </div>
                       <div class="wm-shipping-info__row">
                         <span class="wm-shipping-info__label">Payment Methods</span>
@@ -993,7 +1027,12 @@
                       </div>
                       <div class="wm-shipping-info__row">
                         <span class="wm-shipping-info__label">Returns &amp; Exchange</span>
-                        <span class="wm-shipping-info__value">{{ block.settings.return_policy | default: 'Easy 30-day returns & hassle-free replacement guarantee' }}</span>
+                        <span class="wm-shipping-info__value">
+                          {{ block.settings.return_policy | default: '7-day return & replacement policy on eligible unused items.' }}
+                          {%- if is_grooming_product %}
+                            <strong> Hygiene notice: Grooming tools are returnable only if unopened in original sealed packaging.</strong>
+                          {%- endif -%}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1070,17 +1109,16 @@
       {%- liquid
         assign sticky_raw_price = current_variant.price | default: product.price | default: 33000
         assign sticky_price_inr = sticky_raw_price | divided_by: 100.0 | round
+        assign sticky_comp_inr = 0
         if current_variant.compare_at_price > sticky_raw_price
           assign sticky_comp_inr = current_variant.compare_at_price | divided_by: 100.0 | round
-        else
-          assign sticky_comp_inr = sticky_price_inr | times: 125 | divided_by: 100.0 | round
         endif
       -%}
       <div class="wm-sticky-bar__meta">
         <p class="wm-sticky-bar__title">{{ prod_title }}</p>
         <div class="wm-sticky-bar__price-row" data-sticky-price>
           <span class="wm-sticky-bar__price" data-price-current>₹{{ sticky_price_inr }}</span>
-          <s class="wm-sticky-bar__compare" data-price-compare>₹{{ sticky_comp_inr }}</s>
+          <s class="wm-sticky-bar__compare" data-price-compare{% unless sticky_comp_inr > sticky_price_inr %} hidden{% endunless %}>{% if sticky_comp_inr > sticky_price_inr %}₹{{ sticky_comp_inr }}{% endif %}</s>
         </div>
       </div>
 

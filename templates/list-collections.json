@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "title": "Shop All Collections",
+        "subtitle": "Browse every Wagmart pet care category in one place."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

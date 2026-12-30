@@ -55,10 +55,10 @@
           "type": "trust_points",
           "disabled": true,
           "settings": {
-            "point_1": "Free express shipping across India",
-            "point_2": "30-day Wagmart Guarantee",
+            "point_1": "Free shipping above ₹1,000 across India",
+            "point_2": "7-day return & replacement policy",
             "point_3": "Cash on Delivery (COD) & UPI",
-            "point_4": "100% Pet-Safe Quality Assured"
+            "point_4": "Pet-Safe Quality Assured"
           }
         },
         "cross_sell": {
@@ -73,10 +73,10 @@
           "type": "shipping_info",
           "settings": {
             "heading": "Shipping & Delivery Information",
-            "delivery_time": "Dispatched within 24 hours · Delivered in 3–5 business days across India",
-            "shipping_cost": "Free Express Shipping on all orders",
+            "delivery_time": "Dispatched within 24 hours · Delivered in 3–7 business days across India",
+            "shipping_cost": "Free shipping on orders above ₹1,000",
             "payment_info": "Cash on Delivery (COD), UPI, Cards & NetBanking accepted",
-            "return_policy": "Easy 30-day returns & hassle-free replacement guarantee"
+            "return_policy": "7-day return & replacement policy on eligible unused items."
           }
         }
       },
@@ -260,10 +260,10 @@
       "type": "product-guarantee",
       "disabled": true,
       "settings": {
-        "heading": "The Wagmart 30-Day Guarantee",
-        "body": "Try the Pet Grooming Glove at home for 30 days. If your dog or cat does not relax into the routine, message us on WhatsApp or email for a full refund or free replacement—with doorstep pickup across India.",
+        "heading": "The Wagmart 7-Day Return Policy",
+        "body": "Eligible unused items in original packaging can be returned or replaced within 7 days of delivery. Grooming tools are returnable only if unopened.",
         "link_label": "Read return policy",
-        "link_url": "/pages/refund-policy"
+        "link_url": "/policies/refund-policy"
       }
     },
     "faq": {

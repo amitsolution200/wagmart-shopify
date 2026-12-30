@@ -14,50 +14,33 @@
 
   assign url_1 = section.settings.link_1 | default: ''
   if url_1 == blank
-    assign url_1 = base_all_url | append: '?category=Dog+Food&title=Dog+Nutrition'
+    assign url_1 = collections['pet-feeding-watering'].url | default: base_all_url
   endif
 
   assign url_2 = section.settings.link_2 | default: ''
   if url_2 == blank
-    assign url_2 = base_all_url | append: '?category=Accessories&title=New+Pet+Parents'
+    assign url_2 = collections['pet-grooming-care'].url | default: base_all_url
   endif
 
   assign url_3 = section.settings.link_3 | default: ''
   if url_3 == blank
-    assign url_3 = base_all_url | append: '?category=Toys&title=Toys+%26+Treats'
+    assign url_3 = collections['pet-toys-play'].url | default: base_all_url
   endif
 
   assign url_4 = section.settings.link_4 | default: ''
   if url_4 == blank
-    assign url_4 = base_all_url | append: '?category=Accessories&title=Dog+Essentials'
+    assign url_4 = collections['pet-collars-leashes-walking'].url | default: base_all_url
   endif
 
   assign url_5 = section.settings.link_5 | default: ''
   if url_5 == blank
-    assign url_5 = base_all_url | append: '?pet=cat&title=Cat+Care'
+    assign url_5 = collections['pet-hygiene-cleaning'].url | default: base_all_url
   endif
 
   assign url_6 = section.settings.link_6 | default: ''
   if url_6 == blank
-    assign url_6 = base_all_url | append: '?category=Dog+Food&title=Food+%26+Treats'
+    assign url_6 = collections['pet-travel-outdoor'].url | default: base_all_url
   endif
-
-  for col in collections
-    if col.products.size > 0 and col.handle != 'all' and col.handle != 'frontpage'
-      assign ch = col.handle | downcase
-      assign ct = col.title | downcase
-      if ch contains 'dog-food' or ct contains 'dog food'
-        assign url_1 = col.url
-        assign url_6 = col.url
-      elsif ch contains 'toy' or ct contains 'toy'
-        assign url_3 = col.url
-      elsif ch contains 'cat' or ct contains 'cat'
-        assign url_5 = col.url
-      elsif ch contains 'access' or ch contains 'essential'
-        assign url_4 = col.url
-      endif
-    endif
-  endfor
 -%}
 
 <section
@@ -72,7 +55,7 @@
       <a
         href="{{ url_1 }}"
         class="wm-bento-card wm-bento-card--1"
-        aria-label="{{ section.settings.card1_title | default: 'Subscribe to dog food' | escape }}"
+        aria-label="{{ section.settings.card1_title | default: 'Mess-free mealtimes' | escape }}"
       >
         {%- if section.settings.image_1 != blank -%}
           {{ section.settings.image_1 | image_url: width: 1600 | image_tag:
@@ -93,14 +76,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card1"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card1_category | default: 'Dog Nutrition' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card1_category | default: 'Feeding & Bowls' }}</span>
           <h2 class="wm-bento-card__title">
-            {{ section.settings.card1_title | default: 'Subscribe to<br>dog food.' }}
+            {{ section.settings.card1_title | default: 'Mess-free<br>mealtimes.' }}
           </h2>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card1_desc | default: 'Healthy meals, on schedule, for a happier, brighter dog.' }}
+            {{ section.settings.card1_desc | default: 'Slow feeders, water dispensers and travel bottles for daily comfort.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card1_cta | default: 'Shop food' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card1_cta | default: 'Shop feeding' }}</span>
         </div>
       </a>
 
@@ -129,14 +112,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card2"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card2_category | default: 'New Pet Parents' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card2_category | default: 'Grooming & Care' }}</span>
           <h3 class="wm-bento-card__title">
-            {{ section.settings.card2_title | default: 'Everything for week one.' }}
+            {{ section.settings.card2_title | default: 'Gentle daily grooming.' }}
           </h3>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card2_desc | default: 'Food, bowls, beds and toys — all in one place.' }}
+            {{ section.settings.card2_desc | default: 'Brushes, combs, gloves and trimmers for healthy coats.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card2_cta | default: 'Shop the set' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card2_cta | default: 'Shop grooming' }}</span>
         </div>
       </a>
 
@@ -165,14 +148,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card3"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card3_category | default: 'Toys & Treats' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card3_category | default: 'Toys & Play' }}</span>
           <h3 class="wm-bento-card__title">
             {{ section.settings.card3_title | default: 'Playtime<br>made better.' }}
           </h3>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card3_desc | default: 'Toys, treats and more for everyday joy.' }}
+            {{ section.settings.card3_desc | default: 'Interactive balls, frisbees and scratchers for everyday joy.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card3_cta | default: 'Shop now' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card3_cta | default: 'Shop toys' }}</span>
         </div>
       </a>
 
@@ -201,14 +184,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card4"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card4_category | default: 'Dog Essentials' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card4_category | default: 'Collars & Leashes' }}</span>
           <h3 class="wm-bento-card__title">
-            {{ section.settings.card4_title | default: 'Everyday essentials.' }}
+            {{ section.settings.card4_title | default: 'Built for daily walks.' }}
           </h3>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card4_desc | default: 'Toys, beds, leashes and more for real-life adventures.' }}
+            {{ section.settings.card4_desc | default: 'Reflective collars, rope leashes and retractable leads.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card4_cta | default: 'Shop essentials' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card4_cta | default: 'Shop walking' }}</span>
         </div>
       </a>
 
@@ -237,14 +220,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card5"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card5_category | default: 'Cat Care' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card5_category | default: 'Hygiene & Cleanup' }}</span>
           <h3 class="wm-bento-card__title">
-            {{ section.settings.card5_title | default: 'Happier cats.<br>Longer naps.' }}
+            {{ section.settings.card5_title | default: 'Cleaner homes.<br>Happier pets.' }}
           </h3>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card5_desc | default: 'Grooming, wellness and daily care for a calmer, happier cat.' }}
+            {{ section.settings.card5_desc | default: 'Fur rollers, gentle wipes, shampoos and daily hygiene care.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card5_cta | default: 'Shop cat care' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card5_cta | default: 'Shop hygiene' }}</span>
         </div>
       </a>
 
@@ -273,14 +256,14 @@
         {%- endif -%}
         <div class="wm-bento-card__overlay wm-bento-card__overlay--card6"></div>
         <div class="wm-bento-card__content">
-          <span class="wm-bento-card__category">{{ section.settings.card6_category | default: 'Food & Treats' }}</span>
+          <span class="wm-bento-card__category">{{ section.settings.card6_category | default: 'Travel & Outdoor' }}</span>
           <h2 class="wm-bento-card__title">
-            {{ section.settings.card6_title | default: 'Real ingredients<br>for happy pets.' }}
+            {{ section.settings.card6_title | default: 'Ready for<br>every outing.' }}
           </h2>
           <p class="wm-bento-card__desc">
-            {{ section.settings.card6_desc | default: "Nutritious food and tasty treats they'll love." }}
+            {{ section.settings.card6_desc | default: 'Car seat covers, travel bottles and outdoor walking gear.' }}
           </p>
-          <span class="wm-bento-card__cta">{{ section.settings.card6_cta | default: 'Shop food & treats' }}</span>
+          <span class="wm-bento-card__cta">{{ section.settings.card6_cta | default: 'Shop travel' }}</span>
         </div>
       </a>
 
@@ -305,25 +288,25 @@
       "type": "text",
       "id": "card1_category",
       "label": "Card 1 Category",
-      "default": "Dog Nutrition"
+      "default": "Feeding & Bowls"
     },
     {
       "type": "text",
       "id": "card1_title",
       "label": "Card 1 Title",
-      "default": "Subscribe to dog food."
+      "default": "Mess-free mealtimes."
     },
     {
       "type": "text",
       "id": "card1_desc",
       "label": "Card 1 Description",
-      "default": "Healthy meals, on schedule, for a happier, brighter dog."
+      "default": "Slow feeders, water dispensers and travel bottles for daily comfort."
     },
     {
       "type": "text",
       "id": "card1_cta",
       "label": "Card 1 Button Label",
-      "default": "Shop food"
+      "default": "Shop feeding"
     },
     {
       "type": "url",
@@ -343,25 +326,25 @@
       "type": "text",
       "id": "card2_category",
       "label": "Card 2 Category",
-      "default": "New Pet Parents"
+      "default": "Grooming & Care"
     },
     {
       "type": "text",
       "id": "card2_title",
       "label": "Card 2 Title",
-      "default": "Everything for week one."
+      "default": "Gentle daily grooming."
     },
     {
       "type": "text",
       "id": "card2_desc",
       "label": "Card 2 Description",
-      "default": "Food, bowls, beds and toys — all in one place."
+      "default": "Brushes, combs, gloves and trimmers for healthy coats."
     },
     {
       "type": "text",
       "id": "card2_cta",
       "label": "Card 2 Button Label",
-      "default": "Shop the set"
+      "default": "Shop grooming"
     },
     {
       "type": "url",
@@ -381,7 +364,7 @@
       "type": "text",
       "id": "card3_category",
       "label": "Card 3 Category",
-      "default": "Toys & Treats"
+      "default": "Toys & Play"
     },
     {
       "type": "text",
@@ -393,13 +376,13 @@
       "type": "text",
       "id": "card3_desc",
       "label": "Card 3 Description",
-      "default": "Toys, treats and more for everyday joy."
+      "default": "Interactive balls, frisbees and scratchers for everyday joy."
     },
     {
       "type": "text",
       "id": "card3_cta",
       "label": "Card 3 Button Label",
-      "default": "Shop now"
+      "default": "Shop toys"
     },
     {
       "type": "url",
@@ -419,25 +402,25 @@
       "type": "text",
       "id": "card4_category",
       "label": "Card 4 Category",
-      "default": "Dog Essentials"
+      "default": "Collars & Leashes"
     },
     {
       "type": "text",
       "id": "card4_title",
       "label": "Card 4 Title",
-      "default": "Everyday essentials."
+      "default": "Built for daily walks."
     },
     {
       "type": "text",
       "id": "card4_desc",
       "label": "Card 4 Description",
-      "default": "Toys, beds, leashes and more for real-life adventures."
+      "default": "Reflective collars, rope leashes and retractable leads."
     },
     {
       "type": "text",
       "id": "card4_cta",
       "label": "Card 4 Button Label",
-      "default": "Shop essentials"
+      "default": "Shop walking"
     },
     {
       "type": "url",
@@ -457,25 +440,25 @@
       "type": "text",
       "id": "card5_category",
       "label": "Card 5 Category",
-      "default": "Cat Care"
+      "default": "Hygiene & Cleanup"
     },
     {
       "type": "text",
       "id": "card5_title",
       "label": "Card 5 Title",
-      "default": "Happier cats. Longer naps."
+      "default": "Cleaner homes. Happier pets."
     },
     {
       "type": "text",
       "id": "card5_desc",
       "label": "Card 5 Description",
-      "default": "Grooming, wellness and daily care for a calmer, happier cat."
+      "default": "Fur rollers, gentle wipes, shampoos and daily hygiene care."
     },
     {
       "type": "text",
       "id": "card5_cta",
       "label": "Card 5 Button Label",
-      "default": "Shop cat care"
+      "default": "Shop hygiene"
     },
     {
       "type": "url",
@@ -495,25 +478,25 @@
       "type": "text",
       "id": "card6_category",
       "label": "Card 6 Category",
-      "default": "Food & Treats"
+      "default": "Travel & Outdoor"
     },
     {
       "type": "text",
       "id": "card6_title",
       "label": "Card 6 Title",
-      "default": "Real ingredients for happy pets."
+      "default": "Ready for every outing."
     },
     {
       "type": "text",
       "id": "card6_desc",
       "label": "Card 6 Description",
-      "default": "Nutritious food and tasty treats they'll love."
+      "default": "Car seat covers, travel bottles and outdoor walking gear."
     },
     {
       "type": "text",
       "id": "card6_cta",
       "label": "Card 6 Button Label",
-      "default": "Shop food & treats"
+      "default": "Shop travel"
     },
     {
       "type": "url",

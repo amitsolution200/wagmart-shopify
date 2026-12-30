@@ -1,60 +1,208 @@
-{% comment %}
-  Renders Wagmart Wishlist Slide-Over Modal
-{% endcomment %}
+{%- comment -%}
+  WAGMART Wishlist Drawer
+  - Mirrors Cart Drawer (.wm-cart) design, right-aligned slide-over on desktop/tablet and full-width on mobile
+  - Shows full product title (no "..." truncation)
+  - Right-side Lucide Shopping Cart (move to cart) + Lucide Trash (remove) icon actions
+{%- endcomment -%}
 
-<div id="wishlist-modal" class="hidden fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="My Wishlist">
-  {% comment %} Backdrop {% endcomment %}
-  <div class="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity" data-close-wishlist></div>
+<style>
+  #wishlist-modal.wm-wishlist-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: flex-end;
+  }
+  #wishlist-modal.wm-wishlist-drawer.hidden {
+    display: none !important;
+  }
+  #wishlist-modal .wm-wishlist-drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  #wishlist-modal .wm-wishlist-drawer__panel {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+    border-left: 1px solid #F0EBE1;
+  }
+  @media (max-width: 639px) {
+    #wishlist-modal .wm-wishlist-drawer__panel {
+      max-width: 100%;
+      border-left: none;
+    }
+  }
+  #wishlist-modal .wm-wishlist-drawer__head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #wishlist-modal .wm-wishlist-drawer__clear {
+    background: transparent;
+    border: none;
+    padding: 4px 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6B7280;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+  #wishlist-modal .wm-wishlist-drawer__clear:hover {
+    color: #DC2626;
+  }
+  #wishlist-modal .wm-wishlist-drawer__clear.hidden {
+    display: none;
+  }
+  #wishlist-modal .wm-wishlist-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  #wishlist-modal .wm-wishlist-items.hidden {
+    display: none;
+  }
+  #wishlist-modal .wm-wishlist-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #F0F0F0;
+  }
+  #wishlist-modal .wm-wishlist-line:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  #wishlist-modal .wm-wishlist-line__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Kumbh Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: #1A1A1A;
+    text-decoration: none;
+    white-space: normal;
+    word-break: break-word;
+  }
+  #wishlist-modal .wm-wishlist-line__title:hover {
+    color: #7A46E5;
+  }
+  #wishlist-modal .wm-wishlist-line__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 0px;
+  }
+  #wishlist-modal .wm-wishlist-line__price {
+    font-family: 'Plus Jakarta Sans', 'Kumbh Sans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #111827;
+  }
+  #wishlist-modal .wm-wishlist-line__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  #wishlist-modal .wm-wishlist-line__icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #111827;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  #wishlist-modal .wm-wishlist-line__icon-btn:hover {
+    background: #111827;
+    border-color: #111827;
+    color: #FFFFFF;
+  }
+  #wishlist-modal .wm-wishlist-line__icon-btn--delete {
+    color: #6B7280;
+  }
+  #wishlist-modal .wm-wishlist-line__icon-btn--delete:hover {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #DC2626;
+  }
+  #wishlist-modal .wm-wishlist-line__icon-btn:active {
+    transform: scale(0.94);
+  }
+</style>
 
-  <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-    <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-[#EAE5D9] transition-transform duration-300">
-      
-      {% comment %} Header {% endcomment %}
-      <div class="p-6 border-b border-[#F0EBE1] flex items-center justify-between bg-white">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-full bg-red-50 text-red-500 flex items-center justify-center">
-            {% render 'icon-heart', class: 'w-5 h-5 fill-current text-red-500' %}
-          </div>
-          <div>
-            <h3 class="font-bold text-lg text-[#111827]">Your Wishlist</h3>
-            <p class="text-xs text-[#6B7280]">
-              <span data-wishlist-count>0</span> items saved
-            </p>
-          </div>
-        </div>
+<div
+  id="wishlist-modal"
+  class="wm-wishlist-drawer hidden"
+  data-fallback-img="{{ 'catalog-grooming-glove.webp' | asset_url }}"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="WmWishlistTitle"
+>
+  <div class="wm-wishlist-drawer__backdrop" data-close-wishlist></div>
 
+  <div class="wm-wishlist-drawer__panel" tabindex="-1">
+    {%- comment -%} Header matching Cart Drawer {%- endcomment -%}
+    <div class="wm-cart__head">
+      <div class="wm-cart__head-left">
+        <h2 class="wm-cart__title" id="WmWishlistTitle">Your wishlist</h2>
+        <span class="wm-cart__badge" data-wishlist-drawer-count>0</span>
+      </div>
+      <div class="wm-wishlist-drawer__head-right">
         <button
           type="button"
-          class="w-8 h-8 rounded-full hover:bg-gray-200 text-gray-500 hover:text-gray-800 flex items-center justify-center transition cursor-pointer"
-          data-close-wishlist
-          aria-label="Close wishlist"
+          class="wm-wishlist-drawer__clear hidden"
+          data-wishlist-clear
+          aria-label="Clear all wishlist items"
         >
-          {% render 'icon-close', class: 'w-5 h-5' %}
+          Clear all
+        </button>
+        <button type="button" class="wm-close-btn" data-close-wishlist aria-label="Close wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
+    </div>
 
-      {% comment %} Items List {% endcomment %}
-      <div class="flex-1 overflow-y-auto p-6 space-y-4">
-        
-        {% comment %} Empty State Container {% endcomment %}
-        <div id="wishlist-empty-state" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-4 text-gray-500">
-          <div class="w-16 h-16 rounded-full bg-neutral-50 border border-[#EAE5D9] flex items-center justify-center text-gray-300">
-            {% render 'icon-heart', class: 'w-8 h-8 text-gray-300' %}
-          </div>
-          <div class="space-y-1">
-            <h4 class="font-bold text-base text-gray-900">Your wishlist is empty</h4>
-            <p class="text-xs text-gray-500 max-w-xs">
-              Save your favorite pet supplies by tapping the heart icon on any product card.
-            </p>
-          </div>
-          {% render 'theme-button', text: 'Discover Products', attributes: 'data-scroll-to-shop' %}
-        </div>
-
-        {% comment %} Dynamic Wishlist Items Container {% endcomment %}
-        <div id="wishlist-items-container" class="hidden space-y-3.5"></div>
-
+    {%- comment -%} Scrollable Body matching Cart Drawer {%- endcomment -%}
+    <div class="wm-cart__body">
+      <div id="wishlist-empty-state" class="wm-cart__empty">
+        <p class="wm-cart__empty-title">Your wishlist is empty</p>
+        <a href="{{ routes.all_products_collection_url | default: '/collections/all' }}" class="wm-cart__empty-btn" data-close-wishlist>
+          Continue shopping
+        </a>
       </div>
 
+      <ul id="wishlist-items-container" class="wm-wishlist-items hidden" role="list" aria-label="Saved wishlist items"></ul>
     </div>
   </div>
 </div>

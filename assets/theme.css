@@ -12,7 +12,7 @@ body {
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
   background-color: #ffffff;
   color: #1F2937;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .font-serif-title {
   font-family: 'Nunito', system-ui, -apple-system, sans-serif;
@@ -166,28 +166,29 @@ header.wm-header.is-hidden:not(.shopify-section-header header) {
   aspect-ratio: 4 / 5 !important;
   border-radius: 20px !important;
   overflow: hidden !important;
-  background-color: #FBFBF7 !important;
-  border: none !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #F0EDE6 !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
 }
 
 .wm-react-card:hover .wm-react-card__image-box {
-  border: none !important;
-  border-color: transparent !important;
+  border-color: #E5E0D5 !important;
   box-shadow: none !important;
 }
 
-/* Single Image Hover (No secondary image swap) */
+/* Single Image (Full uncropped product display across all devices) */
 .wm-react-card__img-primary {
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background-color: #FFFFFF !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .wm-react-card:hover .wm-react-card__img-primary {
-  transform: scale(1.05) !important;
+  transform: none !important;
   opacity: 1 !important;
 }
 

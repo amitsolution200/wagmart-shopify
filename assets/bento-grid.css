@@ -698,3 +698,12 @@
     margin-bottom: 12px;
   }
 }
+
+/* Mobile (< 768px): Keep only 3 promo banners per phone layout guideline */
+@media (max-width: 767px) {
+  .wm-bento-card--4,
+  .wm-bento-card--5,
+  .wm-bento-card--6 {
+    display: none !important;
+  }
+}

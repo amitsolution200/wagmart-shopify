@@ -18,8 +18,8 @@
             "layout": "left",
             "title": "Clean Pets,",
             "title_accent": "Happier Days",
-            "subtitle": "Wagmart Neem & Aloevera Shampoo keeps your pet’s coat clean, soft, fresh and naturally healthy.",
-            "button_text": "Shop Now",
+            "subtitle": "Gentle grooming & bath care for soft, fresh, healthy coats.",
+            "button_text": "Shop Grooming",
             "button_link": "/collections/pet-grooming-care"
           }
         },
@@ -29,20 +29,9 @@
             "layout": "left",
             "title": "A Cleaner Home,",
             "title_accent": "A Happier Pet",
-            "subtitle": "Easily remove loose pet hair from your pet, sofa, bed, clothes and more.",
-            "button_text": "Shop Now",
+            "subtitle": "Reusable hair removers and hygiene essentials for daily cleanup.",
+            "button_text": "Shop Hygiene",
             "button_link": "/collections/pet-hygiene-cleaning"
-          }
-        },
-        "slide_4": {
-          "type": "slide",
-          "settings": {
-            "layout": "left",
-            "title": "Gentle Grooming",
-            "title_accent": "for a Happier Cat",
-            "subtitle": "Remove loose hair and make grooming a relaxing part of your cat’s day.",
-            "button_text": "Shop Now",
-            "button_link": "/collections/pet-grooming-care"
           }
         },
         "slide_5": {
@@ -51,8 +40,8 @@
             "layout": "left",
             "title": "Fresh Water,",
             "title_accent": "Happy Pets",
-            "subtitle": "Make every mealtime easier with a feeding station designed for daily comfort.",
-            "button_text": "Shop Now",
+            "subtitle": "Spill-free bowls, dispensers and travel bottles for every meal.",
+            "button_text": "Shop Feeding",
             "button_link": "/collections/pet-feeding-watering"
           }
         }
@@ -60,7 +49,6 @@
       "block_order": [
         "slide_2",
         "slide_3",
-        "slide_4",
         "slide_5"
       ],
       "settings": {}
@@ -68,11 +56,11 @@
     "curated_categories": {
       "type": "curated-categories",
       "settings": {
-        "badge_label": "Curated Categories",
-        "title": "Better",
-        "title_accent": "Together",
-        "subtitle": "Curated bundles for everyday pet care.",
-        "button_text": "View All Bundles"
+        "badge_label": "Shop by Category",
+        "title": "Everyday",
+        "title_accent": "Essentials",
+        "subtitle": "Explore grooming, feeding, walking, travel, hygiene and play gear.",
+        "button_text": "View All Products"
       }
     },
     "featured_collection": {
@@ -82,7 +70,7 @@
         "title": "Loved by Pets, Chosen by Pet Parents",
         "subtitle": "Discover our most popular products for happier, healthier pets.",
         "collection": "",
-        "products_to_show": 12,
+        "products_to_show": 8,
         "button_label": "View All Products",
         "button_url": ""
       }
@@ -103,7 +91,7 @@
       "settings": {
         "badge_label": "Shop by Pet",
         "title": "Curated For",
-        "subtitle": "Tailored nutrition, playful toys, and specialized care essentials curated specifically for dogs and cats."
+        "subtitle": "Tailored feeding, playful toys, and specialized care essentials curated specifically for dogs and cats."
       }
     },
     "pet_trust": {
@@ -113,7 +101,7 @@
         "heading": "Why Choose Wagmart?",
         "description": "We're passionate about pets and committed to making their lives happier, healthier and easier with high-quality products and trusted service.",
         "item1_title": "Premium Pet Essentials",
-        "item1_desc": "Carefully selected food, toys, grooming, and everyday care products.",
+        "item1_desc": "Carefully selected feeding, toys, grooming, and everyday care products.",
         "item2_title": "Fast & Reliable Delivery",
         "item2_desc": "Get your pet's favorites delivered quickly to your doorstep.",
         "item3_title": "Trusted Quality & Safety",
@@ -130,61 +118,61 @@
         "reel_1": {
           "type": "reel",
           "settings": {
-            "product": "wagmart-teal-dog-collar-demo",
-            "product_title": "Wagmart Teal Dog Collar",
-            "product_price": "₹499",
-            "product_compare_price": "₹699",
-            "product_url": "/products/wagmart-teal-dog-collar-demo",
+            "product": "wagmart-padded-reflective-dog-collar-adjustable-soft-cushioned-quick-release-xs-to-xl",
+            "product_title": "",
+            "product_price": "",
+            "product_compare_price": "",
+            "product_url": "",
             "youtube_id": "AOr9WB0XIUY",
-            "story": "Everyday comfort collar crafted for city walks and outdoor adventures."
+            "story": "Soft-cushioned reflective collar crafted for safe daily walks."
           }
         },
         "reel_2": {
           "type": "reel",
           "settings": {
-            "product": "wagmart-pet-feeding-bowl",
-            "product_title": "Wagmart Pet Feeding Bowl",
-            "product_price": "₹449",
-            "product_compare_price": "₹599",
-            "product_url": "/products/wagmart-pet-feeding-bowl",
+            "product": "wagmart-wet-dry-food-pet-utensils-bowl",
+            "product_title": "",
+            "product_price": "",
+            "product_compare_price": "",
+            "product_url": "",
             "youtube_id": "5H4sZNYtBFc",
-            "story": "Promotes healthy digestion and turns mealtime into a calm daily ritual."
+            "story": "3-in-1 raised food bowls with automatic water dispenser."
           }
         },
         "reel_3": {
           "type": "reel",
           "settings": {
-            "product": "wagmart-pet-grooming-brush",
-            "product_title": "Wagmart Pet Grooming Brush",
-            "product_price": "₹399",
-            "product_compare_price": "₹549",
-            "product_url": "/products/wagmart-pet-grooming-brush",
+            "product": "wagmart-hedgehog-cat-self-groomer-wall-mounted-cat-brush-massager-scratcher-with-herbal-sachet",
+            "product_title": "",
+            "product_price": "",
+            "product_compare_price": "",
+            "product_url": "",
             "youtube_id": "LB8Qfa9tTsU",
-            "story": "One-click hair release effortlessly detangles coats without scratching sensitive skin."
+            "story": "Gentle wall-mounted cat brush and massager for daily grooming."
           }
         },
         "reel_4": {
           "type": "reel",
           "settings": {
-            "product": "wagmart-dog-play-ball",
-            "product_title": "Wagmart Dog Play Ball",
-            "product_price": "₹299",
-            "product_compare_price": "₹399",
-            "product_url": "/products/wagmart-dog-play-ball",
+            "product": "wagmart-dog-frisbee-ring-durable-rubber-flying-disc-for-fetch-tug-chew-floating-water-toy-for-pool-beach-textured-interactive-dog-toy-for-small-medium-large-dogs",
+            "product_title": "",
+            "product_price": "",
+            "product_compare_price": "",
+            "product_url": "",
             "youtube_id": "vwz9XsIcRik",
-            "story": "Durable interactive bounce ball that keeps energetic pups happily engaged."
+            "story": "Durable rubber flying disc for fetch, tug and outdoor play."
           }
         },
         "reel_5": {
           "type": "reel",
           "settings": {
-            "product": "wagmart-pet-travel-carrier",
-            "product_title": "Wagmart Pet Travel Carrier",
-            "product_price": "₹1,499",
-            "product_compare_price": "₹1,899",
-            "product_url": "/products/wagmart-pet-travel-carrier",
+            "product": "wagmart-portable-dog-water-bottle-2-in-1-flip-open-ball-travel-water-bottle-with-built-in-drinking-bowl-leakproof-bpa-free-clip-on-carabiner-wrist-loop-for-walks-hiking-travel",
+            "product_title": "",
+            "product_price": "",
+            "product_compare_price": "",
+            "product_url": "",
             "youtube_id": "GalPqZH1glY",
-            "story": "Heavy-duty waterproof travel protection shielding seats from mud and fur."
+            "story": "Leakproof 2-in-1 portable water bottle with built-in drinking bowl."
           }
         }
       },
@@ -204,6 +192,7 @@
     },
     "testimonials": {
       "type": "testimonials",
+      "disabled": true,
       "blocks": {
         "rev_1": {
           "type": "quote_card",

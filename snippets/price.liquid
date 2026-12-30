@@ -18,15 +18,18 @@
   endif
 
   assign price_inr = price | divided_by: 100.0 | round
+  assign compare_inr = 0
+  assign on_sale = false
   if compare_at_price > price and price > 0
     assign compare_inr = compare_at_price | divided_by: 100.0 | round
-  else
-    assign compare_inr = price_inr | times: 125 | divided_by: 100.0 | round
+    assign on_sale = true
   endif
 
-  assign on_sale = true
   assign formatted_price = '₹' | append: price_inr
-  assign formatted_compare = '₹' | append: compare_inr
+  assign formatted_compare = ''
+  if on_sale
+    assign formatted_compare = '₹' | append: compare_inr
+  endif
 -%}
 
 <div
@@ -35,7 +38,7 @@
 >
   <div class="wm-price__row">
     <span class="wm-price__current" data-price-current>{{ formatted_price }}</span>
-    <s class="wm-price__mrp" data-price-compare>{{ formatted_compare }}</s>
+    <s class="wm-price__mrp" data-price-compare{% unless on_sale %} hidden{% endunless %}>{{ formatted_compare }}</s>
 
     {%- if show_badges -%}
       {%- unless available -%}

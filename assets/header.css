@@ -1331,10 +1331,10 @@ shopify-account.wm-account__component::part(signed-out-avatar):hover {
   height: 62px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #FBFBF7;
+  background: #FFFFFF;
   border: 1px solid #EBEAE4;
-  object-fit: cover;
-  padding: 0;
+  object-fit: contain;
+  padding: 2px;
   display: block;
 }
 .wm-result__text {
@@ -1850,9 +1850,9 @@ shopify-account.wm-account__component::part(signed-out-avatar):hover {
 .wm-line__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 10px;
-  background: #f2f2f2;
+  background: #FFFFFF;
   display: block;
 }
 
@@ -2074,7 +2074,8 @@ a.wm-line__title:hover {
 .wm-cart-upsell__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #FFFFFF;
   display: block;
 }
 .wm-cart-upsell__info {
